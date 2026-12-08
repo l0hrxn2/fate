@@ -131,9 +131,12 @@ export default function InputPage() {
         </section>
 
         <section>
-          <span style={label}>캐릭터 모습</span>
+          <span style={label}>성별</span>
           <Segmented value={gender} onChange={setGender}
             options={[{ value: 'f', label: '여자' }, { value: 'm', label: '남자' }]} />
+          <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--text-soft)', lineHeight: 1.5 }}>
+            연애운 풀이와 캐릭터 모습에 쓰여요.
+          </p>
         </section>
 
         {error && <p role="alert" style={{ margin: 0, color: '#c0392b', fontWeight: 700 }}>{error}</p>}

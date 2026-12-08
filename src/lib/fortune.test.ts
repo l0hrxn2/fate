@@ -54,3 +54,34 @@ describe('오늘의 운세', () => {
     expect(differ).toBeGreaterThan(100);
   });
 });
+
+describe('분야별 운세', () => {
+  it('지지의 십성은 본기로 봐요', async () => {
+    const { branchGod } = await import('./fortune-areas');
+    expect(branchGod(0, 5)).toBe('siksin'); // 甲 기준 巳(본기 丙) → 식신
+    expect(branchGod(0, 6)).toBe('sanggwan'); // 午(본기 丁) → 상관
+    expect(branchGod(0, 0)).toBe('jeongin'); // 子(본기 癸) → 정인
+    expect(branchGod(0, 11)).toBe('pyeonin'); // 亥(본기 壬) → 편인
+  });
+
+  it('연애는 성별에 따라 다른 기운을 보고, 별은 1~5개', async () => {
+    const { areaReadings } = await import('./fortune-areas');
+    const s = computeSaju({ ...base, year: 1995, month: 3, day: 14, hour: 9, minute: 30 });
+    let differ = 0;
+    for (let i = 0; i < 120; i++) {
+      const d = new Date(Date.UTC(2026, 0, 1, 3) + i * 86400e3);
+      const f = dailyFortune(s, d);
+      const a = areaReadings(s, 'f', f, d);
+      const b = areaReadings(s, 'm', f, d);
+      expect(a.map((r) => r.key)).toEqual(['love', 'work', 'study', 'money']);
+      for (const r of [...a, ...b]) {
+        expect(r.stars).toBeGreaterThanOrEqual(1);
+        expect(r.stars).toBeLessThanOrEqual(5);
+        expect(r.situations).toHaveLength(2);
+      }
+      if (a[0].stars !== b[0].stars) differ++;
+      expect(a[1]).toEqual(b[1]); // 일은 성별과 상관없어요
+    }
+    expect(differ).toBeGreaterThan(10);
+  });
+});

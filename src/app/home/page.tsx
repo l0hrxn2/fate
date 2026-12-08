@@ -7,6 +7,7 @@ import { Character } from '@/components/Character';
 import { Sky } from '@/components/Sky';
 import { daysTogether, loadProfile, readProfile, type Profile, type Reading } from '@/lib/profile';
 import { dailyFortune, elementNames } from '@/lib/fortune';
+import { areaReadings, type AreaKey } from '@/lib/fortune-areas';
 import { josa } from '@/lib/josa';
 import { ELEMENT_KO, STEMS, BRANCHES, STEM_KO, BRANCH_KO, stemElement } from '@/lib/saju';
 
@@ -23,6 +24,7 @@ export default function HomePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [reading, setReading] = useState<Reading | null>(null);
   const [open, setOpen] = useState(false);
+  const [area, setArea] = useState<AreaKey | null>(null);
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -35,6 +37,7 @@ export default function HomePage() {
   if (!profile || !reading) return null;
   const { saju, type, title, image } = reading;
   const fortune = dailyFortune(saju);
+  const areas = areaReadings(saju, profile.input.gender, fortune);
   const todayEl = stemElement(fortune.today.stem);
 
   const soon = (label: string) => {
@@ -70,33 +73,64 @@ export default function HomePage() {
 
       {/* 오늘의 기운 */}
       <section style={{ padding: '16px 14px 0' }}>
-        <button type="button" className="card" onClick={() => setOpen(!open)} style={{ width: '100%', textAlign: 'left', cursor: 'pointer' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-soft)' }}>
-              오늘의 운세 · {STEMS[fortune.today.stem]}{BRANCHES[fortune.today.branch]}일 ({STEM_KO[fortune.today.stem]}{BRANCH_KO[fortune.today.branch]}, {ELEMENT_KO[todayEl]})
-            </span>
-            <span style={{ fontWeight: 800 }}>{open ? '접기' : '보기'}</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10 }}>
-            <div style={{ flex: 'none', width: 62, height: 62, borderRadius: '50%', border: '3px solid var(--line)', display: 'grid', placeItems: 'center', background: `conic-gradient(${type.color} ${fortune.score * 3.6}deg, #f1e7da 0)` }}>
-              <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center', fontWeight: 900, fontSize: 17 }}>{fortune.score}</div>
+        <div className="card">
+          <button type="button" onClick={() => setOpen(!open)} style={{ width: '100%', textAlign: 'left', cursor: 'pointer', background: 'none', border: 0, padding: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-soft)' }}>
+                오늘의 운세 · {STEMS[fortune.today.stem]}{BRANCHES[fortune.today.branch]}일 ({STEM_KO[fortune.today.stem]}{BRANCH_KO[fortune.today.branch]}, {ELEMENT_KO[todayEl]})
+              </span>
+              <span style={{ fontWeight: 800 }}>{open ? '접기' : '보기'}</span>
             </div>
-            <div>
-              <h2 style={{ margin: 0, fontSize: 20 }}>{fortune.title}</h2>
-              <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-soft)', marginTop: 4 }}>{fortune.tags.join(' ')}</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10 }}>
+              <div style={{ flex: 'none', width: 62, height: 62, borderRadius: '50%', border: '3px solid var(--line)', display: 'grid', placeItems: 'center', background: `conic-gradient(${type.color} ${fortune.score * 3.6}deg, #f1e7da 0)` }}>
+                <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center', fontWeight: 900, fontSize: 17 }}>{fortune.score}</div>
+              </div>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 20 }}>{fortune.title}</h2>
+                <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-soft)', marginTop: 4 }}>{fortune.tags.join(' ')}</div>
+              </div>
             </div>
-          </div>
-          <p style={{ margin: '10px 0 0', lineHeight: 1.6, color: '#5a4a44' }}>{fortune.summary}</p>
+            <p style={{ margin: '10px 0 0', lineHeight: 1.6, color: '#5a4a44' }}>{fortune.summary}</p>
+          </button>
           {open && (
             <div style={{ marginTop: 10, display: 'grid', gap: 10, lineHeight: 1.6, color: '#5a4a44' }}>
               {fortune.eventLine && <p style={{ margin: 0 }}>🔗 {fortune.eventLine}</p>}
               {fortune.sinsalLine && <p style={{ margin: 0 }}>✨ {fortune.sinsalLine}</p>}
-              {([['💗 연애', fortune.love], ['💼 일·공부', fortune.work], ['💰 재물', fortune.money], ['🍀 한마디', fortune.advice]] as const).map(([k, v]) => (
-                <div key={k} style={{ background: '#faf4ec', borderRadius: 12, padding: '8px 12px' }}>
-                  <div style={{ fontWeight: 900, fontSize: 13, color: 'var(--text)' }}>{k}</div>
-                  <div style={{ fontSize: 14 }}>{v}</div>
-                </div>
-              ))}
+
+              <div style={{ fontWeight: 900, fontSize: 13, color: 'var(--text)', marginBottom: -4 }}>분야별 운세 <span style={{ fontWeight: 700, color: 'var(--text-soft)' }}>· 눌러서 자세히 보기</span></div>
+              {areas.map((r) => {
+                const on = area === r.key;
+                return (
+                  <div key={r.key} style={{ background: '#faf4ec', borderRadius: 14, border: on ? '2px solid var(--line)' : '2px solid transparent' }}>
+                    <button type="button" onClick={() => setArea(on ? null : r.key)} aria-expanded={on}
+                      style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', background: 'none', border: 0, cursor: 'pointer', textAlign: 'left' }}>
+                      <span style={{ fontSize: 18 }}>{r.icon}</span>
+                      <span style={{ fontWeight: 900, color: 'var(--text)', minWidth: 34 }}>{r.label}</span>
+                      <span aria-label={`별 5개 중 ${r.stars}개`} style={{ color: '#f0a500', letterSpacing: 1 }}>{'★'.repeat(r.stars)}<span style={{ color: '#ddd0c2' }}>{'★'.repeat(5 - r.stars)}</span></span>
+                      <span style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 800, color: 'var(--text-soft)' }}>{on ? '접기' : '보기'}</span>
+                    </button>
+                    {!on && <div style={{ padding: '0 12px 10px', fontSize: 14 }}>{r.headline}</div>}
+                    {on && (
+                      <div style={{ padding: '0 12px 12px', display: 'grid', gap: 8, fontSize: 14 }}>
+                        <p style={{ margin: 0, fontWeight: 800, color: 'var(--text)' }}>{r.headline} {r.theme}</p>
+                        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-soft)' }}>{r.reason}{r.extra && ` ${r.extra}`}</p>
+                        {r.situations.map((s) => (
+                          <div key={s.label} style={{ background: '#fff', borderRadius: 10, padding: '8px 10px' }}>
+                            <div style={{ fontWeight: 900, fontSize: 12, color: 'var(--text-soft)' }}>{s.label}</div>
+                            <div>{s.text}</div>
+                          </div>
+                        ))}
+                        <p style={{ margin: 0 }}>👉 <b>오늘의 팁</b> {r.tip}</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              <div style={{ background: '#faf4ec', borderRadius: 14, padding: '10px 12px' }}>
+                <div style={{ fontWeight: 900, fontSize: 13, color: 'var(--text)' }}>🍀 한마디</div>
+                <div style={{ fontSize: 14 }}>{fortune.advice}</div>
+              </div>
               <div style={{ fontWeight: 900, fontSize: 13, color: 'var(--text)', marginBottom: -4 }}>🎁 오늘의 행운</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center', fontSize: 12 }}>
                 {([['색', fortune.lucky.color], ['숫자', String(fortune.lucky.number)], ['방향', fortune.lucky.direction], ['아이템', fortune.lucky.item]] as const).map(([k, v]) => (
@@ -113,7 +147,7 @@ export default function HomePage() {
               </div>
             </div>
           )}
-        </button>
+        </div>
         <p style={{ margin: '12px 4px 0', fontSize: 13, color: 'var(--text-soft)' }}>
           나의 유형: <b style={{ color: 'var(--text)' }}>{title}</b>
         </p>

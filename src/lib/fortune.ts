@@ -341,9 +341,6 @@ export interface DailyFortune {
   eventLine: string;
   sinsal: Sinsal;
   sinsalLine: string;
-  love: string;
-  work: string;
-  money: string;
   advice: string;
   tags: string[];
   strong: boolean;
@@ -396,9 +393,6 @@ export function dailyFortune(saju: SajuResult, now = new Date()): DailyFortune {
     eventLine: pillar ? EVENT_TEXT[event].line(PILLAR_AREA[pillar]) : '',
     sinsal,
     sinsalLine: SINSAL_TEXT[sinsal].line,
-    love: t.love[side],
-    work: t.work[side],
-    money: t.money[side],
     advice: pick(GRADE_ADVICE[grade], 2),
     tags: [`#${t.keyword}`, `#${GRADE_LABEL[grade].replace(' ', '')}`, EVENT_TEXT[event].tag, SINSAL_TEXT[sinsal].tag].filter(Boolean),
     strong,
