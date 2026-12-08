@@ -6,10 +6,15 @@ import { useEffect, useState } from 'react';
 import { Character } from '@/components/Character';
 import { Sky } from '@/components/Sky';
 import { daysTogether, loadProfile, readProfile, type Profile, type Reading } from '@/lib/profile';
-import { dailyFortune, elementNames } from '@/lib/fortune';
+import { dailyFortune } from '@/lib/fortune';
 import { areaReadings, type AreaKey } from '@/lib/fortune-areas';
 import { josa } from '@/lib/josa';
-import { ELEMENT_KO, STEMS, BRANCHES, STEM_KO, BRANCH_KO, stemElement } from '@/lib/saju';
+
+/** 오늘 날짜(한국 시간). 예: 12월 8일 화요일 */
+function todayLabel(now = new Date()) {
+  const k = new Date(now.getTime() + 9 * 3600e3);
+  return `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${'일월화수목금토'[k.getUTCDay()]}요일`;
+}
 
 const NAV = [
   { key: 'home', label: '홈', icon: '🏠' },
@@ -38,7 +43,6 @@ export default function HomePage() {
   const { saju, type, title, image } = reading;
   const fortune = dailyFortune(saju);
   const areas = areaReadings(saju, profile.input.gender, fortune);
-  const todayEl = stemElement(fortune.today.stem);
 
   const soon = (label: string) => {
     setToast(`${josa(label, '은', '는')} 준비 중이에요`);
@@ -77,7 +81,7 @@ export default function HomePage() {
           <button type="button" onClick={() => setOpen(!open)} style={{ width: '100%', textAlign: 'left', cursor: 'pointer', background: 'none', border: 0, padding: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-soft)' }}>
-                오늘의 운세 · {STEMS[fortune.today.stem]}{BRANCHES[fortune.today.branch]}일 ({STEM_KO[fortune.today.stem]}{BRANCH_KO[fortune.today.branch]}, {ELEMENT_KO[todayEl]})
+                오늘의 운세 · {todayLabel()}
               </span>
               <span style={{ fontWeight: 800 }}>{open ? '접기' : '보기'}</span>
             </div>
@@ -94,9 +98,6 @@ export default function HomePage() {
           </button>
           {open && (
             <div style={{ marginTop: 10, display: 'grid', gap: 10, lineHeight: 1.6, color: '#5a4a44' }}>
-              {fortune.eventLine && <p style={{ margin: 0 }}>🔗 {fortune.eventLine}</p>}
-              {fortune.sinsalLine && <p style={{ margin: 0 }}>✨ {fortune.sinsalLine}</p>}
-
               <div style={{ fontWeight: 900, fontSize: 13, color: 'var(--text)', marginBottom: -4 }}>분야별 운세 <span style={{ fontWeight: 700, color: 'var(--text-soft)' }}>· 눌러서 자세히 보기</span></div>
               {areas.map((r) => {
                 const on = area === r.key;
@@ -139,11 +140,6 @@ export default function HomePage() {
                     <div style={{ fontWeight: 900, fontSize: 13, color: 'var(--text)' }}>{v}</div>
                   </div>
                 ))}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.6 }}>
-                오늘의 흐름: <b>{fortune.gradeLabel}</b> · 주제: {fortune.theme.name}({fortune.theme.hanja})<br />
-                내 사주는 {fortune.strong ? '기운이 넘치는 편(신강)' : '기운을 채우면 좋은 편(신약)'}이라 {elementNames(fortune.goodElements)} 기운이 도움이 돼요.<br />
-                이번 달 기운: {STEMS[fortune.monthPillar.stem]}{BRANCHES[fortune.monthPillar.branch]}월
               </div>
             </div>
           )}

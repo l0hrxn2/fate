@@ -37,8 +37,8 @@ interface AreaText {
   /** 이 분야에서 중심이 되는 기운의 이름 */
   mainName: (gender: 'm' | 'f') => string;
   headline: Record<Band, [string, string]>;
-  situations: [string, string];
-  situation: Record<Band, [[string, string], [string, string]]>;
+  situations: string[];
+  situation: Record<Band, [string, string][]>;
   tip: Record<Band, [string, string]>;
 }
 
@@ -109,18 +109,15 @@ const AREA_TEXT: Record<AreaKey, AreaText> = {
       mid: ['평소만큼 집중할 수 있는 날이에요.', '복습하며 다지기 좋은 날이에요.'],
       bad: ['집중이 흩어지기 쉬운 날이에요.', '마음이 바깥으로 향해 책상 앞이 답답한 날이에요.'],
     },
-    situations: ['집중·암기', '시험·발표'],
+    situations: ['시험·발표'],
     situation: {
       good: [
-        ['어려운 단원에 도전해 보세요. 이해가 빨라요.', '새로운 공부나 강의를 시작하기 좋아요.'],
         ['시험이나 면접이 있다면 실력이 그대로 나와요.', '발표에서 내 생각을 또렷하게 전할 수 있어요.'],
       ],
       mid: [
-        ['새 진도보다 틀린 문제를 다시 보는 게 효과적이에요.', '정해 둔 분량만 지켜도 충분해요.'],
         ['아는 문제부터 풀면 흐름을 탈 수 있어요.', '준비한 만큼 나오는 날이에요. 마지막 정리를 해 두세요.'],
       ],
       bad: [
-        ['한 시간 내내보다 25분 집중, 5분 휴식이 나아요.', '휴대폰을 다른 방에 두면 집중이 돌아와요.'],
         ['실수하기 쉬워요. 문제를 끝까지 읽고 답하세요.', '긴장이 커질 수 있어요. 시작 전 크게 숨 세 번 쉬세요.'],
       ],
     },

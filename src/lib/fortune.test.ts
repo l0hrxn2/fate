@@ -77,7 +77,7 @@ describe('분야별 운세', () => {
       for (const r of [...a, ...b]) {
         expect(r.stars).toBeGreaterThanOrEqual(1);
         expect(r.stars).toBeLessThanOrEqual(5);
-        expect(r.situations).toHaveLength(2);
+        expect(r.situations).toHaveLength(r.key === 'study' ? 1 : 2);
       }
       if (a[0].stars !== b[0].stars) differ++;
       expect(a[1]).toEqual(b[1]); // 일은 성별과 상관없어요
