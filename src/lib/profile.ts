@@ -48,6 +48,7 @@ export interface Reading {
   type: StemType;
   title: string;
   image: string;
+  gender: 'm' | 'f';
 }
 
 export function readProfile(input: BirthInput): Reading {
@@ -58,6 +59,7 @@ export function readProfile(input: BirthInput): Reading {
     type,
     title: type.titles[saju.mood],
     image: `characters/${type.file}-${input.gender}.png`,
+    gender: input.gender,
   };
 }
 
