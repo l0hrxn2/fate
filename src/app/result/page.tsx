@@ -100,7 +100,6 @@ export default function ResultPage() {
   if (!reading) return null;
   const { saju, type, title, image } = reading;
   const mood = MOOD_INFO[saju.mood];
-  const moodColor = saju.mood === 'yin' ? '#3d4485' : saju.mood === 'yang' ? '#f0a500' : '#e0789a';
   const total = saju.yangCount + saju.yinCount;
 
   const share = async () => {
@@ -215,11 +214,9 @@ export default function ResultPage() {
           </div>
         </div>
 
-        {/* 강점과 함정 */}
+        {/* 함정과 습관 */}
         <div className="card">
-          <SectionTitle>{mood.short}의 강점</SectionTitle>
-          <Bullets items={mood.strengths} color={moodColor} />
-          <h3 style={h3}>빠지기 쉬운 함정</h3>
+          <SectionTitle>빠지기 쉬운 함정</SectionTitle>
           <Bullets items={mood.pitfalls} color="#e8e0d6" />
           <h3 style={h3}>{saju.mood === 'balanced' ? '양기형·음기형과 지낼 때' : `${MOOD_INFO[saju.mood === 'yang' ? 'yin' : 'yang'].short}과 지낼 때`}</h3>
           <p style={para}>{mood.withOpposite}</p>
