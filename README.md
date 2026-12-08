@@ -9,6 +9,7 @@ npm install
 npm run dev      # http://localhost:3000
 npm test         # 사주 계산 테스트
 npm run build    # 배포용 빌드
+npm run build:artifact  # Claude 아티팩트용 한 페이지 빌드 → dist-artifact/
 ```
 
 ## 화면

@@ -31,7 +31,7 @@ export default function Landing() {
         {PARADE.map((name, i) => (
           <img
             key={name}
-            src={`/characters/${name}.png`}
+            src={`characters/${name}.png`}
             alt=""
             style={{
               width: i === 2 ? 200 : 140,

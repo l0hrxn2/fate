@@ -56,9 +56,17 @@ export default function ResultPage() {
   const share = async () => {
     const text = `나는 ${type.hanja}${type.ko} · ${title}! 내 사주 속 오행 캐릭터를 찾아보세요.`;
     try {
-      if (navigator.share) await navigator.share({ title: '오행 캐릭터', text, url: location.origin });
-      else { await navigator.clipboard.writeText(`${text} ${location.origin}`); setToast('공유 문구를 복사했어요'); }
-    } catch { /* 공유 취소 */ }
+      if (!navigator.share) throw new Error('no share');
+      await navigator.share({ title: '오행 캐릭터', text, url: location.origin });
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return; // 사용자가 공유를 취소했어요
+      try {
+        await navigator.clipboard.writeText(text);
+        setToast('공유 문구를 복사했어요');
+      } catch {
+        setToast('공유할 수 없는 환경이에요');
+      }
+    }
     setTimeout(() => setToast(''), 2000);
   };
 

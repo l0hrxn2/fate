@@ -10,25 +10,37 @@ export interface Profile {
   startedAt: number;
 }
 
+let memory: Profile | null = null;
+
 export function loadProfile(): Profile | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Profile) : null;
+    return raw ? (JSON.parse(raw) as Profile) : memory;
   } catch {
-    return null;
+    return memory;
   }
 }
 
 export function saveProfile(input: BirthInput): Profile {
   const prev = loadProfile();
   const profile: Profile = { input, startedAt: prev?.startedAt ?? Date.now() };
-  window.localStorage.setItem(KEY, JSON.stringify(profile));
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(profile));
+  } catch {
+    /* 저장할 수 없는 환경이면 이번 방문에만 써요 */
+    memory = profile;
+  }
   return profile;
 }
 
 export function clearProfile() {
-  window.localStorage.removeItem(KEY);
+  memory = null;
+  try {
+    window.localStorage.removeItem(KEY);
+  } catch {
+    /* 무시 */
+  }
 }
 
 export interface Reading {
@@ -45,7 +57,7 @@ export function readProfile(input: BirthInput): Reading {
     saju,
     type,
     title: type.titles[saju.mood],
-    image: `/characters/${type.file}-${input.gender}.png`,
+    image: `characters/${type.file}-${input.gender}.png`,
   };
 }
 
