@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Character } from '@/components/Character';
 import { Sky } from '@/components/Sky';
 import { daysTogether, loadProfile, readProfile, type Profile, type Reading } from '@/lib/profile';
-import { dailyFortune } from '@/lib/fortune';
+import { dailyFortune, elementNames } from '@/lib/fortune';
 import { josa } from '@/lib/josa';
 import { ELEMENT_KO, STEMS, BRANCHES, STEM_KO, BRANCH_KO, stemElement } from '@/lib/saju';
 
@@ -89,8 +89,8 @@ export default function HomePage() {
           <p style={{ margin: '10px 0 0', lineHeight: 1.6, color: '#5a4a44' }}>{fortune.summary}</p>
           {open && (
             <div style={{ marginTop: 10, display: 'grid', gap: 10, lineHeight: 1.6, color: '#5a4a44' }}>
-              {fortune.branchLine && <p style={{ margin: 0 }}>{fortune.branchLine}</p>}
-              {fortune.fillLine && <p style={{ margin: 0 }}>✨ {fortune.fillLine}</p>}
+              {fortune.eventLine && <p style={{ margin: 0 }}>🔗 {fortune.eventLine}</p>}
+              {fortune.sinsalLine && <p style={{ margin: 0 }}>✨ {fortune.sinsalLine}</p>}
               {([['💗 연애', fortune.love], ['💼 일·공부', fortune.work], ['💰 재물', fortune.money], ['🍀 한마디', fortune.advice]] as const).map(([k, v]) => (
                 <div key={k} style={{ background: '#faf4ec', borderRadius: 12, padding: '8px 12px' }}>
                   <div style={{ fontWeight: 900, fontSize: 13, color: 'var(--text)' }}>{k}</div>
@@ -106,7 +106,11 @@ export default function HomePage() {
                   </div>
                 ))}
               </div>
-              <div style={{ fontSize: 12, color: 'var(--text-soft)' }}>오늘 천간과 나의 관계: {fortune.godText.name}({fortune.godText.hanja}) · 지지 관계: {({ hap: '육합', samhap: '삼합', chung: '충', same: '같은 지지', none: '보통' } as const)[fortune.branch]}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.6 }}>
+                오늘의 흐름: <b>{fortune.gradeLabel}</b> · 주제: {fortune.theme.name}({fortune.theme.hanja})<br />
+                내 사주는 {fortune.strong ? '기운이 넘치는 편(신강)' : '기운을 채우면 좋은 편(신약)'}이라 {elementNames(fortune.goodElements)} 기운이 도움이 돼요.<br />
+                이번 달 기운: {STEMS[fortune.monthPillar.stem]}{BRANCHES[fortune.monthPillar.branch]}월
+              </div>
             </div>
           )}
         </button>
