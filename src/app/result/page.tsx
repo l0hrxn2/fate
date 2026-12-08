@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Character } from '@/components/Character';
 import { ElementBars } from '@/components/ElementBars';
 import { Sky } from '@/components/Sky';
 import { josa } from '@/lib/josa';
 import { loadProfile, readProfile, type Reading } from '@/lib/profile';
 import { BRANCHES, BRANCH_KO, ELEMENTS, ELEMENT_KO, STEMS, STEM_KO, branchElement, stemElement, type Pillar } from '@/lib/saju';
-import { MOOD_INFO, STEM_TYPES, stemPartner } from '@/lib/types';
+import { MOOD_INFO, STEM_TYPES, YINYANG_AXES, moodStrength, stemPartner } from '@/lib/types';
 
 function PillarCell({ title, p }: { title: string; p: Pillar | null }) {
   const box = (ch: string, ko: string, el: string, yang: boolean) => (
@@ -41,7 +41,6 @@ function PillarCell({ title, p }: { title: string; p: Pillar | null }) {
 
 const para: React.CSSProperties = { margin: 0, lineHeight: 1.7, color: '#5a4a44' };
 const h3: React.CSSProperties = { margin: '16px 0 8px', fontSize: 15, fontWeight: 900 };
-const cmpCell: React.CSSProperties = { background: '#faf4ec', borderRadius: 10, padding: '6px 8px', color: '#5a4a44' };
 
 function SectionTitle({ children, sub }: { children: React.ReactNode; sub?: string }) {
   return (
@@ -101,6 +100,7 @@ export default function ResultPage() {
   if (!reading) return null;
   const { saju, type, title, image } = reading;
   const mood = MOOD_INFO[saju.mood];
+  const moodColor = saju.mood === 'yin' ? '#3d4485' : saju.mood === 'yang' ? '#f0a500' : '#e0789a';
   const total = saju.yangCount + saju.yinCount;
 
   const share = async () => {
@@ -173,28 +173,58 @@ export default function ResultPage() {
               }} />
             ))}
           </div>
+          <p style={{ ...para, fontSize: 13, fontWeight: 800 }}>{moodStrength(saju.yangCount, saju.yinCount)}</p>
+          <p style={{ margin: '12px 0 8px', fontSize: 17, fontWeight: 900, lineHeight: 1.4 }}>“{mood.oneLine}”</p>
           <p style={para}>{mood.description}</p>
-          <h3 style={h3}>{mood.short}의 특징</h3>
-          <Bullets items={mood.traits} color={saju.mood === 'yin' ? '#3d4485' : saju.mood === 'yang' ? '#f0a500' : '#e0789a'} />
-          <h3 style={h3}>양기형과 음기형 비교</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr 1fr', gap: 6, fontSize: 13, lineHeight: 1.5 }}>
-            <span />
-            {(['yang', 'yin'] as const).map((k) => (
-              <span key={k} style={{ fontWeight: 900, textAlign: 'center', padding: '4px 0', borderRadius: 8, border: '2px solid var(--line)', background: k === 'yang' ? '#ffe28a' : '#c9cdf2', outline: saju.mood === k ? '3px solid var(--accent)' : 'none' }}>
-                {MOOD_INFO[k].short}{saju.mood === k ? ' (나)' : ''}
-              </span>
-            ))}
-            {([['충전', 'energy'], ['관계', 'relation'], ['스트레스', 'stress']] as const).map(([label, key]) => (
-              <Fragment key={key}>
-                <span style={{ fontWeight: 800, color: 'var(--text-soft)', paddingTop: 6 }}>{label}</span>
-                <span style={cmpCell}>{MOOD_INFO.yang[key]}</span>
-                <span style={cmpCell}>{MOOD_INFO.yin[key]}</span>
-              </Fragment>
-            ))}
+        </div>
+
+        {/* 다섯 가지 축 */}
+        <div className="card">
+          <SectionTitle sub="왼쪽이 양(陽), 오른쪽이 음(陰)이에요">다섯 가지 축으로 보는 나</SectionTitle>
+          <div style={{ display: 'grid', gap: 14, marginTop: 4 }}>
+            {YINYANG_AXES.map((ax) => {
+              const side = saju.mood;
+              const pill = (k: 'yang' | 'yin') => {
+                const on = side === k || side === 'balanced';
+                return (
+                  <span style={{
+                    flex: 1, textAlign: 'center', padding: '6px 0', borderRadius: 10, fontWeight: 900, fontSize: 14,
+                    border: '2px solid var(--line)',
+                    background: on ? (k === 'yang' ? '#ffcf4d' : '#3d4485') : '#f3ece3',
+                    color: on && k === 'yin' ? '#fff' : on ? 'var(--text)' : '#b3a69c',
+                    borderColor: on ? 'var(--line)' : '#d8ccc0',
+                  }}>
+                    {ax[k].hanja} {ax[k].word}
+                  </span>
+                );
+              };
+              return (
+                <div key={ax.name}>
+                  <div style={{ fontSize: 12, fontWeight: 900, color: 'var(--text-soft)', marginBottom: 6 }}>{ax.name}</div>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    {pill('yang')}
+                    <span style={{ fontWeight: 900, color: 'var(--text-soft)' }}>vs</span>
+                    {pill('yin')}
+                  </div>
+                  <p style={{ ...para, fontSize: 14, marginTop: 6 }}>
+                    {side === 'balanced' ? ax.balanced : ax[side].text}
+                  </p>
+                </div>
+              );
+            })}
           </div>
-          {saju.mood === 'balanced' && (
-            <p style={{ ...para, marginTop: 10, fontSize: 14 }}>균형형은 두 쪽의 모습을 모두 가지고 있어요. {MOOD_INFO.balanced.energy}</p>
-          )}
+        </div>
+
+        {/* 강점과 함정 */}
+        <div className="card">
+          <SectionTitle>{mood.short}의 강점</SectionTitle>
+          <Bullets items={mood.strengths} color={moodColor} />
+          <h3 style={h3}>빠지기 쉬운 함정</h3>
+          <Bullets items={mood.pitfalls} color="#e8e0d6" />
+          <h3 style={h3}>{saju.mood === 'balanced' ? '양기형·음기형과 지낼 때' : `${MOOD_INFO[saju.mood === 'yang' ? 'yin' : 'yang'].short}과 지낼 때`}</h3>
+          <p style={para}>{mood.withOpposite}</p>
+          <h3 style={h3}>기운을 고르게 하는 습관</h3>
+          <p style={para}>{mood.balanceTip}</p>
         </div>
 
         {/* 연애와 일 */}
