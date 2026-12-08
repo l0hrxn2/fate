@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Character } from '@/components/Character';
 import { Sky } from '@/components/Sky';
-import { daysTogether, loadProfile, readProfile, todayFortune, type Profile, type Reading } from '@/lib/profile';
+import { daysTogether, loadProfile, readProfile, type Profile, type Reading } from '@/lib/profile';
+import { dailyFortune } from '@/lib/fortune';
 import { josa } from '@/lib/josa';
 import { ELEMENT_KO, STEMS, BRANCHES, STEM_KO, BRANCH_KO, stemElement } from '@/lib/saju';
 
@@ -33,7 +34,7 @@ export default function HomePage() {
 
   if (!profile || !reading) return null;
   const { saju, type, title, image } = reading;
-  const fortune = todayFortune(saju.dayStem);
+  const fortune = dailyFortune(saju);
   const todayEl = stemElement(fortune.today.stem);
 
   const soon = (label: string) => {
@@ -72,12 +73,42 @@ export default function HomePage() {
         <button type="button" className="card" onClick={() => setOpen(!open)} style={{ width: '100%', textAlign: 'left', cursor: 'pointer' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-soft)' }}>
-              오늘의 기운 · {STEMS[fortune.today.stem]}{BRANCHES[fortune.today.branch]}일 ({STEM_KO[fortune.today.stem]}{BRANCH_KO[fortune.today.branch]}, {ELEMENT_KO[todayEl]})
+              오늘의 운세 · {STEMS[fortune.today.stem]}{BRANCHES[fortune.today.branch]}일 ({STEM_KO[fortune.today.stem]}{BRANCH_KO[fortune.today.branch]}, {ELEMENT_KO[todayEl]})
             </span>
             <span style={{ fontWeight: 800 }}>{open ? '접기' : '보기'}</span>
           </div>
-          <h2 style={{ margin: '8px 0 0', fontSize: 20 }}>{fortune.title}</h2>
-          {open && <p style={{ margin: '8px 0 0', lineHeight: 1.6, color: '#5a4a44' }}>{fortune.body}</p>}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10 }}>
+            <div style={{ flex: 'none', width: 62, height: 62, borderRadius: '50%', border: '3px solid var(--line)', display: 'grid', placeItems: 'center', background: `conic-gradient(${type.color} ${fortune.score * 3.6}deg, #f1e7da 0)` }}>
+              <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center', fontWeight: 900, fontSize: 17 }}>{fortune.score}</div>
+            </div>
+            <div>
+              <h2 style={{ margin: 0, fontSize: 20 }}>{fortune.title}</h2>
+              <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-soft)', marginTop: 4 }}>{fortune.tags.join(' ')}</div>
+            </div>
+          </div>
+          <p style={{ margin: '10px 0 0', lineHeight: 1.6, color: '#5a4a44' }}>{fortune.summary}</p>
+          {open && (
+            <div style={{ marginTop: 10, display: 'grid', gap: 10, lineHeight: 1.6, color: '#5a4a44' }}>
+              {fortune.branchLine && <p style={{ margin: 0 }}>{fortune.branchLine}</p>}
+              {fortune.fillLine && <p style={{ margin: 0 }}>✨ {fortune.fillLine}</p>}
+              {([['💗 연애', fortune.love], ['💼 일·공부', fortune.work], ['💰 재물', fortune.money], ['🍀 한마디', fortune.advice]] as const).map(([k, v]) => (
+                <div key={k} style={{ background: '#faf4ec', borderRadius: 12, padding: '8px 12px' }}>
+                  <div style={{ fontWeight: 900, fontSize: 13, color: 'var(--text)' }}>{k}</div>
+                  <div style={{ fontSize: 14 }}>{v}</div>
+                </div>
+              ))}
+              <div style={{ fontWeight: 900, fontSize: 13, color: 'var(--text)', marginBottom: -4 }}>🎁 오늘의 행운</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center', fontSize: 12 }}>
+                {([['색', fortune.lucky.color], ['숫자', String(fortune.lucky.number)], ['방향', fortune.lucky.direction], ['아이템', fortune.lucky.item]] as const).map(([k, v]) => (
+                  <div key={k} style={{ border: '2px solid var(--line)', borderRadius: 12, padding: '6px 2px' }}>
+                    <div style={{ color: 'var(--text-soft)', fontWeight: 800 }}>{k}</div>
+                    <div style={{ fontWeight: 900, fontSize: 13, color: 'var(--text)' }}>{v}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--text-soft)' }}>오늘 천간과 나의 관계: {fortune.godText.name}({fortune.godText.hanja}) · 지지 관계: {({ hap: '육합', samhap: '삼합', chung: '충', same: '같은 지지', none: '보통' } as const)[fortune.branch]}</div>
+            </div>
+          )}
         </button>
         <p style={{ margin: '12px 4px 0', fontSize: 13, color: 'var(--text-soft)' }}>
           나의 유형: <b style={{ color: 'var(--text)' }}>{title}</b>
