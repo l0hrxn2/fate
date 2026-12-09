@@ -91,10 +91,15 @@ export default function ResultPage() {
   const [reading, setReading] = useState<Reading | null>(null);
   const [toast, setToast] = useState('');
 
+  const [fromHome, setFromHome] = useState(false);
   useEffect(() => {
     const p = loadProfile();
     if (!p) { router.replace('/input'); return; }
     setReading(readProfile(p.input));
+    try {
+      setFromHome(sessionStorage.getItem('fate.fromHome') === '1');
+      sessionStorage.removeItem('fate.fromHome');
+    } catch { /* 무시 */ }
   }, [router]);
 
   if (!reading) return null;
@@ -120,11 +125,12 @@ export default function ResultPage() {
   };
 
   return (
-    <div style={{ '--accent': type.color } as React.CSSProperties}>
+    <div style={{ '--accent': type.color, paddingBottom: 96 } as React.CSSProperties}>
       {/* 캐릭터와 하늘 */}
       <section style={{ position: 'relative', height: 460, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <Sky mood={saju.mood} />
-        <div style={{ position: 'relative', marginTop: 28, display: 'flex', gap: 8 }}>
+        <Link href="/home" className="tag" style={{ position: 'absolute', top: 14, left: 14, zIndex: 2 }}>← 홈으로</Link>
+        <div style={{ position: 'relative', marginTop: 60, display: 'flex', gap: 8 }}>
           <span className="tag">{mood.sky} · {mood.label}</span>
           <span className="tag">양 {saju.yangCount} · 음 {saju.yinCount}</span>
         </div>
@@ -282,7 +288,6 @@ export default function ResultPage() {
         </div>
 
         <div style={{ display: 'grid', gap: 10, marginTop: 4 }}>
-          <Link href="/home" className="btn">내 캐릭터와 함께하기</Link>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <button type="button" className="btn secondary small" onClick={share}>결과 공유</button>
             <Link href="/input" className="btn secondary small">다시 입력</Link>
@@ -291,6 +296,10 @@ export default function ResultPage() {
         <p style={{ margin: 0, textAlign: 'center', fontSize: 12, color: 'var(--text-soft)' }}>
           사주 풀이는 재미로 즐겨 주세요.
         </p>
+      </div>
+      {/* 아래 고정 버튼: 스크롤해도 항상 보여요 */}
+      <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 440, padding: '14px 16px calc(14px + env(safe-area-inset-bottom))', background: 'linear-gradient(180deg, rgba(255,248,238,0) 0%, var(--bg) 35%)', zIndex: 20 }}>
+        <Link href="/home" className="btn">{fromHome ? '홈으로 돌아가기' : '내 캐릭터와 함께하기'}</Link>
       </div>
       {toast && <div className="toast">{toast}</div>}
     </div>

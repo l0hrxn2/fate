@@ -21,7 +21,7 @@ const NAV = [
   { key: 'dress', label: '꾸미기', icon: '👕' },
   { key: 'friends', label: '친구', icon: '🤝' },
   { key: 'shop', label: '상점', icon: '🛍️' },
-  { key: 'me', label: '내 사주', icon: '📜' },
+  { key: 'me', label: '프로필', icon: '👤' },
 ] as const;
 
 export default function HomePage() {
@@ -159,7 +159,11 @@ export default function HomePage() {
             </>
           );
           const style: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, border: 0, background: 'none', cursor: 'pointer', opacity: n.key === 'home' ? 1 : 0.7 };
-          if (n.key === 'me') return <Link key={n.key} href="/result" style={style}>{content}</Link>;
+          if (n.key === 'me') {
+            // 프로필에서 들어왔다고 표시해 두면, 결과 화면 아래 버튼이 '홈으로 돌아가기'로 보여요.
+            const markFromHome = () => { try { sessionStorage.setItem('fate.fromHome', '1'); } catch { /* 무시 */ } };
+            return <Link key={n.key} href="/result" style={style} onClick={markFromHome}>{content}</Link>;
+          }
           if (n.key === 'home') return <span key={n.key} style={style}>{content}</span>;
           return <button key={n.key} type="button" style={style} onClick={() => soon(n.label)}>{content}</button>;
         })}
