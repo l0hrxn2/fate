@@ -30,6 +30,28 @@ export function Room({ mood, color, sitSrc, alt }: { mood: YinYangMood; color: s
   }, []);
   const { hour, minute } = clockAngles(now);
 
+  // 눈 깜박임: 3~6초마다 0.15초 감았다 떠요. 가끔 두 번 연달아 깜박여요.
+  const [blink, setBlink] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const close = (then: () => void) => {
+      setBlink(true);
+      timer = setTimeout(() => { setBlink(false); then(); }, 150);
+    };
+    const schedule = () => {
+      timer = setTimeout(() => {
+        const twice = Math.random() < 0.25;
+        close(() => {
+          if (twice) timer = setTimeout(() => close(schedule), 180);
+          else schedule();
+        });
+      }, 3000 + Math.random() * 3000);
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, []);
+  const blinkSrc = sitSrc.replace(/\.webp$/, '-blink.webp');
+
   return (
     <section style={{ position: 'relative', margin: '0 14px', aspectRatio: `${W} / ${H}`, borderRadius: 'var(--radius-lg)', border: '3px solid var(--line)', overflow: 'hidden', background: '#f6e3c8' }}>
       {/* 벽, 바닥, 가구 */}
@@ -91,8 +113,11 @@ export function Room({ mood, color, sitSrc, alt }: { mood: YinYangMood; color: s
         <rect x="110" y="150" width="170" height="12" rx="4" fill="#a66d45" stroke={INK} strokeWidth="3" />
       </svg>
 
-      {/* 방석 위에 앉은 캐릭터 */}
-      <img src={sitSrc} alt={alt} style={{ position: 'absolute', left: '50%', bottom: pct(44, H), width: pct(210, W), transform: 'translateX(-50%)' }} />
+      {/* 방석 위에 앉은 캐릭터: 눈 감은 그림을 겹쳐 두고 깜박일 때만 보여요 */}
+      <div style={{ position: 'absolute', left: '50%', bottom: pct(44, H), width: pct(210, W), aspectRatio: '1', transform: 'translateX(-50%)' }}>
+        <img src={sitSrc} alt={alt} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+        <img src={blinkSrc} alt="" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', visibility: blink ? 'visible' : 'hidden' }} />
+      </div>
     </section>
   );
 }
