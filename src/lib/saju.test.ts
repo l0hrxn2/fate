@@ -27,7 +27,7 @@ describe('computeSaju', () => {
       }
     }
     expect(checked).toBeGreaterThan(1000);
-  });
+  }, 10_000); // 날짜 1,000개 이상을 비교해서 5초 안팎이 걸려요. 이 테스트만 10초로 늘려요.
 
   it('2000-01-01 is a 戊午 day', () => {
     expect(pillarName(at(2000, 1, 1, 12).day)).toBe('戊午');
