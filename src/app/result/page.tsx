@@ -129,7 +129,7 @@ export default function ResultPage() {
       {/* 캐릭터와 하늘 */}
       <section style={{ position: 'relative', height: 460, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <Sky mood={saju.mood} />
-        <Link href="/home" className="tag" style={{ position: 'absolute', top: 14, left: 14, zIndex: 2 }}>← 홈으로</Link>
+        <button type="button" className="tag" onClick={share} style={{ position: 'absolute', top: 14, left: 14, zIndex: 2, cursor: 'pointer' }}>↗ 결과 공유</button>
         <div style={{ position: 'relative', marginTop: 60, display: 'flex', gap: 8 }}>
           <span className="tag">{mood.sky} · {mood.label}</span>
           <span className="tag">양 {saju.yangCount} · 음 {saju.yinCount}</span>
@@ -288,10 +288,7 @@ export default function ResultPage() {
         </div>
 
         <div style={{ display: 'grid', gap: 10, marginTop: 4 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <button type="button" className="btn secondary small" onClick={share}>결과 공유</button>
-            <Link href="/input" className="btn secondary small">다시 입력</Link>
-          </div>
+          <Link href="/input" className="btn secondary small">다시 입력</Link>
         </div>
         <p style={{ margin: 0, textAlign: 'center', fontSize: 12, color: 'var(--text-soft)' }}>
           사주 풀이는 재미로 즐겨 주세요.
