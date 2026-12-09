@@ -45,4 +45,5 @@ const html = `<!DOCTYPE html>
 </html>`;
 writeFileSync(path.join(out, 'index.html'), html);
 cpSync(path.join(root, 'public/characters'), path.join(out, 'characters'), { recursive: true });
+cpSync(path.join(root, 'public/backgrounds'), path.join(out, 'backgrounds'), { recursive: true });
 console.log('dist-artifact/index.html', (html.length / 1024).toFixed(0), 'KB');
