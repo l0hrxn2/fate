@@ -218,8 +218,6 @@ export default function ResultPage() {
         <div className="card">
           <SectionTitle>빠지기 쉬운 함정</SectionTitle>
           <Bullets items={mood.pitfalls} color="#e8e0d6" />
-          <h3 style={h3}>{saju.mood === 'balanced' ? '양기형·음기형과 지낼 때' : `${MOOD_INFO[saju.mood === 'yang' ? 'yin' : 'yang'].short}과 지낼 때`}</h3>
-          <p style={para}>{mood.withOpposite}</p>
           <h3 style={h3}>기운을 고르게 하는 습관</h3>
           <p style={para}>{mood.balanceTip}</p>
         </div>
