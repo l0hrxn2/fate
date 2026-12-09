@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Character } from '@/components/Character';
-import { Sky } from '@/components/Sky';
+import { Room } from '@/components/Room';
 import { daysTogether, loadProfile, readProfile, type Profile, type Reading } from '@/lib/profile';
 import { dailyFortune } from '@/lib/fortune';
 import { areaReadings, type AreaKey } from '@/lib/fortune-areas';
@@ -40,7 +39,7 @@ export default function HomePage() {
   }, [router]);
 
   if (!profile || !reading) return null;
-  const { saju, type, title, image } = reading;
+  const { saju, type, title } = reading;
   const fortune = dailyFortune(saju);
   const areas = areaReadings(saju, profile.input.gender, fortune);
 
@@ -58,22 +57,7 @@ export default function HomePage() {
       </header>
 
       {/* 방 */}
-      <section style={{ position: 'relative', margin: '0 14px', height: 380, borderRadius: 'var(--radius-lg)', border: '3px solid var(--line)', overflow: 'hidden', background: '#f6e6cf' }}>
-        {/* 벽지 무늬 */}
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(#ead3b3 2px, transparent 2px)', backgroundSize: '22px 22px' }} />
-        {/* 창문: 음양 분위기의 하늘이 보여요 */}
-        <div style={{ position: 'absolute', top: 26, left: '50%', transform: 'translateX(-50%)', width: 190, height: 130, borderRadius: '100px 100px 16px 16px', border: '6px solid #8d5a3b', overflow: 'hidden' }}>
-          <Sky mood={saju.mood} compact />
-          <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 6, background: '#8d5a3b', transform: 'translateX(-50%)' }} />
-        </div>
-        {/* 바닥 */}
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 130, background: '#d9a878', borderTop: '3px solid var(--line)' }} />
-        <div style={{ position: 'absolute', left: '50%', bottom: 34, width: 200, height: 50, transform: 'translateX(-50%)', borderRadius: '50%', background: type.color, opacity: 0.35 }} />
-        {/* 캐릭터 */}
-        <div style={{ position: 'absolute', left: '50%', bottom: 16, transform: 'translateX(-50%)' }}>
-          <Character src={image} alt={`${type.hanja} 캐릭터`} size={240} />
-        </div>
-      </section>
+      <Room mood={saju.mood} color={type.color} sitSrc={`characters/sit/${type.file}-${profile.input.gender}.webp`} alt={`${type.hanja} 캐릭터`} />
 
       {/* 오늘의 기운 */}
       <section style={{ padding: '16px 14px 0' }}>
