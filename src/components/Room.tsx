@@ -82,9 +82,8 @@ export function Room({ mood, color, sitSrc, alt, decor, scroll, bubble }: RoomPr
         <circle cx="335" cy="80" r="2.5" fill={INK} />
         {/* 오른쪽 바닥 소품 자리 */}
         {decor.floorProp && <PlacedProp id={decor.floorProp} slot="floorProp" />}
-        {/* 러그와 방석 */}
+        {/* 러그 */}
         <RugArt id={decor.rug} color={color} />
-        <ellipse cx="195" cy="372" rx="78" ry="18" fill="#f2cc8f" stroke={INK} strokeWidth="3" />
       </svg>
 
       {/* 창밖 하늘: 음양 분위기에 맞춰 낮·밤·노을 */}
@@ -101,7 +100,7 @@ export function Room({ mood, color, sitSrc, alt, decor, scroll, bubble }: RoomPr
         {decor.sill && <PlacedProp id={decor.sill} slot="sill" />}
       </svg>
 
-      {/* 방석 위에 앉은 캐릭터: 눈 감은 그림을 겹쳐 두고 깜박일 때만 보여요 */}
+      {/* 러그 위에 앉은 캐릭터: 눈 감은 그림을 겹쳐 두고 깜박일 때만 보여요 */}
       <div style={{ position: 'absolute', left: '50%', bottom: pct(44, H), width: pct(210, W), aspectRatio: '1', transform: 'translateX(-50%)' }}>
         <img src={sitSrc} alt={alt} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
         <img src={blinkSrc} alt="" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', visibility: blink ? 'visible' : 'hidden' }} />
