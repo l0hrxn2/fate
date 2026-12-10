@@ -1,5 +1,5 @@
 // 방 꾸미기: 아이템 목록, 저장·불러오기, 부족한 기운 계산 (임시 버전: 모두 무료)
-import { ELEMENTS, type Element, type SajuResult } from './saju';
+import { ELEMENTS, pillarName, type Element, type SajuResult } from './saju';
 import { elementFavor } from './fortune';
 
 export type DecorTab = 'floor' | 'wall' | 'furniture' | 'rug' | 'wallDeco' | 'prop';
@@ -156,3 +156,7 @@ export function chargeHint(el: Element) {
   const { name, icon } = ELEMENT_LABEL[el];
   return `당신은 ${icon}${name} 기운이 부족해요. ${ina(a)} ${euro(b)} 기운을 충전해 보세요!`;
 }
+
+/** 사주 족자에 쓸 네 기둥: 왼쪽부터 시·일·월·년 (시간을 모르면 빈칸) */
+export const sajuScroll = (saju: SajuResult) =>
+  [saju.hour ? pillarName(saju.hour) : '　　', pillarName(saju.day), pillarName(saju.month), pillarName(saju.year)];

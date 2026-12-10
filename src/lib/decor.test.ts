@@ -30,3 +30,12 @@ describe('방 꾸미기', () => {
     expect(chargeHint('metal')).toBe('당신은 ⚔️쇠 기운이 부족해요. 종이나 엽전 더미로 기운을 충전해 보세요!');
   });
 });
+
+import { cleanName } from './profile';
+describe('이름', () => {
+  it('앞뒤 빈칸을 지우고 10자까지', () => {
+    expect(cleanName('  해님  ')).toBe('해님');
+    expect(cleanName('가나다라마바사아자차카')).toBe('가나다라마바사아자차');
+    expect(cleanName('   ')).toBe('');
+  });
+});

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { loadProfile, saveProfile } from '@/lib/profile';
+import { NAME_MAX, cleanName, loadProfile, saveProfile, setFlag, takeFlag } from '@/lib/profile';
 import { toSolarDate, type BirthInput } from '@/lib/saju';
 
 const THIS_YEAR = new Date().getFullYear();
@@ -46,11 +46,16 @@ export default function InputPage() {
   const [hour, setHour] = useState(12);
   const [minute, setMinute] = useState(0);
   const [gender, setGender] = useState<'m' | 'f'>('f');
+  const [name, setName] = useState('');
   const [error, setError] = useState('');
+  // 프로필의 '정보 변경'으로 들어왔는지
+  const [edit, setEdit] = useState(false);
 
   useEffect(() => {
+    if (takeFlag('edit')) setEdit(true);
     const p = loadProfile();
     if (!p) return;
+    setName(p.name ?? '');
     const i = p.input;
     setCalendar(i.calendar); setLeap(!!i.leapMonth); setYear(i.year); setMonth(i.month); setDay(i.day);
     setUnknownTime(i.hour === null); setHour(i.hour ?? 12); setMinute(i.minute ?? 0); setGender(i.gender);
@@ -59,6 +64,10 @@ export default function InputPage() {
   const maxDay = calendar === 'solar' ? new Date(year, month, 0).getDate() : 30;
 
   const submit = () => {
+    if (!cleanName(name)) {
+      setError('이름을 입력해 주세요.');
+      return;
+    }
     const input: BirthInput = {
       calendar, year, month, day, leapMonth: calendar === 'lunar' && leap,
       hour: unknownTime ? null : hour, minute: unknownTime ? null : minute, gender,
@@ -69,8 +78,13 @@ export default function InputPage() {
       setError('없는 날짜예요. 음력 날짜와 윤달 여부를 다시 확인해 주세요.');
       return;
     }
-    saveProfile(input);
-    router.push('/result');
+    saveProfile(input, name);
+    if (edit) {
+      setFlag('toast', '정보를 바꿨어요');
+      router.push('/profile');
+    } else {
+      router.push('/result');
+    }
   };
 
   return (
@@ -78,12 +92,23 @@ export default function InputPage() {
       <button type="button" onClick={() => router.back()} style={{ border: 0, background: 'none', fontSize: 15, fontWeight: 700, color: 'var(--text-soft)', padding: 0, cursor: 'pointer' }}>
         ← 뒤로
       </button>
-      <h1 style={{ fontSize: 26, fontWeight: 900, margin: '18px 0 6px' }}>태어난 날을 알려 주세요</h1>
+      <h1 style={{ fontSize: 26, fontWeight: 900, margin: '18px 0 6px' }}>{edit ? '정보 변경' : '나에 대해 알려 주세요'}</h1>
       <p style={{ margin: '0 0 28px', color: 'var(--text-soft)', lineHeight: 1.6 }}>
-        생년월일과 태어난 시간으로 사주를 계산해서 나의 캐릭터를 찾아요.
+        {edit
+          ? '생년월일이나 성별이 바뀌면 캐릭터도 바뀔 수 있어요. 함께한 날, 코인, 꾸민 방은 그대로예요.'
+          : '생년월일과 태어난 시간으로 사주를 계산해서 나의 캐릭터를 찾아요.'}
       </p>
 
       <div style={{ display: 'grid', gap: 24 }}>
+        <section>
+          <label htmlFor="name" style={label}>이름</label>
+          <input
+            id="name" type="text" value={name} maxLength={NAME_MAX * 2} placeholder="이름을 입력해 주세요" autoComplete="nickname"
+            onChange={(e) => { setName([...e.target.value].slice(0, NAME_MAX).join('')); setError(''); }}
+            style={{ ...select, padding: '0 14px' }}
+          />
+        </section>
+
         <section>
           <span style={label}>달력</span>
           <Segmented value={calendar} onChange={(v) => { setCalendar(v); setError(''); }}
@@ -141,7 +166,7 @@ export default function InputPage() {
 
         {error && <p role="alert" style={{ margin: 0, color: '#c0392b', fontWeight: 700 }}>{error}</p>}
 
-        <button type="button" className="btn" onClick={submit}>내 캐릭터 만나기</button>
+        <button type="button" className="btn" onClick={submit}>{edit ? '저장하기' : '내 캐릭터 만나기'}</button>
       </div>
     </div>
   );

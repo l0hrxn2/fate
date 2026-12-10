@@ -7,7 +7,7 @@ import { Character } from '@/components/Character';
 import { ElementBars } from '@/components/ElementBars';
 import { Sky } from '@/components/Sky';
 import { josa } from '@/lib/josa';
-import { loadProfile, readProfile, type Reading } from '@/lib/profile';
+import { takeFlag, loadProfile, readProfile, type Reading } from '@/lib/profile';
 import { BRANCHES, BRANCH_KO, ELEMENTS, ELEMENT_KO, STEMS, STEM_KO, branchElement, stemElement, type Pillar } from '@/lib/saju';
 import { MOOD_INFO, STEM_TYPES, YINYANG_AXES, moodStrength, stemPartner } from '@/lib/types';
 
@@ -91,15 +91,13 @@ export default function ResultPage() {
   const [reading, setReading] = useState<Reading | null>(null);
   const [toast, setToast] = useState('');
 
-  const [fromHome, setFromHome] = useState(false);
+  // 프로필의 '내 사주 보기'로 들어왔는지
+  const [fromProfile, setFromProfile] = useState(false);
   useEffect(() => {
     const p = loadProfile();
     if (!p) { router.replace('/input'); return; }
     setReading(readProfile(p.input));
-    try {
-      setFromHome(sessionStorage.getItem('fate.fromHome') === '1');
-      sessionStorage.removeItem('fate.fromHome');
-    } catch { /* 무시 */ }
+    if (takeFlag('from') === 'profile') setFromProfile(true);
   }, [router]);
 
   if (!reading) return null;
@@ -287,16 +285,21 @@ export default function ResultPage() {
           <ElementBars elements={saju.elements} total={total} />
         </div>
 
-        <div style={{ display: 'grid', gap: 10, marginTop: 4 }}>
-          <Link href="/input" className="btn secondary small">다시 입력</Link>
-        </div>
+        {/* 처음 가입할 때만: 잘못 넣었으면 바로 고칠 수 있게 (프로필에서는 '정보 변경'으로) */}
+        {!fromProfile && (
+          <div style={{ display: 'grid', gap: 10, marginTop: 4 }}>
+            <Link href="/input" className="btn secondary small">다시 입력</Link>
+          </div>
+        )}
         <p style={{ margin: 0, textAlign: 'center', fontSize: 12, color: 'var(--text-soft)' }}>
           사주 풀이는 재미로 즐겨 주세요.
         </p>
       </div>
       {/* 아래 고정 버튼: 스크롤해도 항상 보여요 */}
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 440, padding: '14px 16px calc(14px + env(safe-area-inset-bottom))', background: 'linear-gradient(180deg, rgba(255,248,238,0) 0%, var(--bg) 35%)', zIndex: 20 }}>
-        <Link href="/home" className="btn">{fromHome ? '홈으로 돌아가기' : '내 캐릭터와 함께하기'}</Link>
+        {fromProfile
+          ? <Link href="/profile" className="btn">프로필로 돌아가기</Link>
+          : <Link href="/home" className="btn">내 캐릭터와 함께하기</Link>}
       </div>
       {toast && <div className="toast">{toast}</div>}
     </div>

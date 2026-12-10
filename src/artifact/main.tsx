@@ -6,12 +6,14 @@ import Landing from '../app/page';
 import InputPage from '../app/input/page';
 import ResultPage from '../app/result/page';
 import HomePage from '../app/home/page';
+import ProfilePage from '../app/profile/page';
 
 const PAGES: Record<string, () => React.ReactElement | null> = {
   start: Landing,
   input: InputPage,
   result: ResultPage,
   home: HomePage,
+  profile: ProfilePage,
 };
 
 function App() {

@@ -6,6 +6,8 @@ const KEY = 'fate.profile.v1';
 
 export interface Profile {
   input: BirthInput;
+  /** 사용자가 정한 이름 (예전 기록에는 없을 수 있어요) */
+  name?: string;
   /** 캐릭터를 처음 받은 날(ms) */
   startedAt: number;
 }
@@ -22,9 +24,15 @@ export function loadProfile(): Profile | null {
   }
 }
 
-export function saveProfile(input: BirthInput): Profile {
+export const NAME_MAX = 10;
+/** 이름: 앞뒤 빈칸을 지우고 최대 10자 */
+export const cleanName = (s: string) => [...s.trim()].slice(0, NAME_MAX).join('');
+
+/** 저장: 함께한 날(startedAt)은 그대로 두고, 이름을 안 주면 원래 이름을 남겨요 */
+export function saveProfile(input: BirthInput, name?: string): Profile {
   const prev = loadProfile();
-  const profile: Profile = { input, startedAt: prev?.startedAt ?? Date.now() };
+  const kept = name === undefined ? prev?.name : cleanName(name);
+  const profile: Profile = { input, startedAt: prev?.startedAt ?? Date.now(), ...(kept ? { name: kept } : {}) };
   try {
     window.localStorage.setItem(KEY, JSON.stringify(profile));
   } catch {
@@ -66,4 +74,25 @@ export function readProfile(input: BirthInput): Reading {
 export function daysTogether(profile: Profile, now = Date.now()) {
   const kst = (t: number) => Math.floor((t + 9 * 3600e3) / 86400e3);
   return kst(now) - kst(profile.startedAt) + 1;
+}
+
+/** 생년월일(시간 없이). 예: 1990년 6월 21일, 음력 1990년 5월 1일(윤달) */
+export function birthLabel(i: BirthInput) {
+  return `${i.calendar === 'lunar' ? '음력 ' : ''}${i.year}년 ${i.month}월 ${i.day}일${i.calendar === 'lunar' && i.leapMonth ? '(윤달)' : ''}`;
+}
+
+/* 화면 사이에 잠깐 넘기는 표시 (sessionStorage) */
+const FLAG = 'fate.flag.';
+export function setFlag(key: string, value = '1') {
+  try { sessionStorage.setItem(FLAG + key, value); } catch { /* 무시 */ }
+}
+/** 읽고 바로 지워요 */
+export function takeFlag(key: string): string | null {
+  try {
+    const v = sessionStorage.getItem(FLAG + key);
+    sessionStorage.removeItem(FLAG + key);
+    return v;
+  } catch {
+    return null;
+  }
 }

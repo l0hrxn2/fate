@@ -203,13 +203,11 @@ a { color: inherit; text-decoration: none; }
 .decor-price.gem { color: #3d6fb6; }
 
 /* 상점 */
-.shop-balance { display: flex; align-items: center; gap: 10px; padding: 2px 16px 10px; font-weight: 900; font-size: 15px; flex: none; }
 .shop-charge {
   margin-left: auto; border: 2px solid var(--line); background: #dcecff; color: var(--text);
   font-weight: 800; font-size: 13px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
 }
 .shop-charge.back { background: var(--surface); }
-.shop-heading { margin: 4px 0 8px; font-size: 14px; font-weight: 900; }
 .gem-packs { display: grid; gap: 10px; }
 .gem-pack {
   display: flex; align-items: center; justify-content: space-between; cursor: pointer;
@@ -222,3 +220,30 @@ a { color: inherit; text-decoration: none; }
 .modal { width: 100%; max-width: 320px; text-align: center; padding: 18px; }
 .modal-text { margin: 0 0 16px; font-size: 15px; line-height: 1.6; }
 .modal-actions { display: flex; gap: 10px; }
+
+/* 꾸미기 판 위쪽 잔액 */
+.wallet-pill {
+  display: inline-flex; align-items: center; gap: 3px; border: 2px solid var(--line); background: var(--surface);
+  border-radius: 999px; padding: 4px 9px; font-size: 13px; font-weight: 900; color: var(--text); white-space: nowrap;
+}
+button.wallet-pill { cursor: pointer; background: #dcecff; }
+/* 전체 / 안 산 것만 */
+.decor-filter { display: flex; gap: 6px; margin-bottom: 8px; }
+.decor-filter button {
+  border: 2px solid #d9c9b6; background: var(--surface); color: var(--text-soft); font-weight: 800; font-size: 12px;
+  padding: 3px 10px; border-radius: 999px; cursor: pointer;
+}
+.decor-filter button.on { border-color: var(--line); color: var(--text); background: #f3ebe0; }
+
+/* 프로필 */
+.profile-info { margin: 0; display: grid; gap: 8px; }
+.profile-info > div { display: flex; gap: 12px; font-size: 15px; }
+.profile-info dt { width: 64px; flex: none; color: var(--text-soft); font-weight: 800; }
+.profile-info dd { margin: 0; font-weight: 800; }
+.profile-records { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.profile-record {
+  display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 3px solid var(--line);
+  border-radius: var(--radius-md); background: var(--surface);
+}
+.profile-record span { font-size: 12px; font-weight: 800; color: var(--text-soft); }
+.profile-record b { font-size: 18px; font-weight: 900; }
