@@ -5,11 +5,15 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Sky } from '@/components/Sky';
 import { loadProfile } from '@/lib/profile';
+import { LoginSheet } from '@/components/LoginSheet';
+import { loginAvailable as hasLoginServer, useAccount } from '@/lib/auth';
 
 const PARADE = ['gap-m', 'byeong-f', 'gye-m', 'sin-f', 'mu-m'];
 
 export default function Landing() {
   const [hasProfile, setHasProfile] = useState(false);
+  const [login, setLogin] = useState(false);
+  const account = useAccount();
   useEffect(() => setHasProfile(loadProfile() !== null), []);
 
   return (
@@ -49,7 +53,14 @@ export default function Landing() {
         {hasProfile && (
           <Link href="/home" className="btn secondary">내 캐릭터 보러 가기</Link>
         )}
+        {/* 로그인 없이도 쓸 수 있어요. 다른 기기에서 쓰던 계정이 있으면 여기로 */}
+        {account.ready && !account.session && hasLoginServer() && (
+          <button type="button" className="landing-login" onClick={() => setLogin(true)}>
+            이미 계정이 있어요 · <b>로그인</b>
+          </button>
+        )}
       </div>
+      {login && <LoginSheet onClose={() => setLogin(false)} />}
     </div>
   );
 }

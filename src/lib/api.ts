@@ -1,5 +1,5 @@
 // 서버(Supabase)와 주고받는 일은 모두 이 파일에서 해요.
-// 지금은 준비만 해 둔 상태예요. 화면은 아직 기기 저장(localStorage)을 쓰고, 로그인을 붙이는 다음 단계에서 이쪽으로 바꿔요.
+// 로그인과 내 정보(이름·생년월일)는 서버를 써요. 코인·방 꾸미기는 3단계에서 서버로 옮겨요.
 // 코인·보석·아이템·친구는 서버 기능(rpc)으로만 바뀌고, 숫자 검사도 서버가 해요.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DecorState } from './decor';
@@ -14,7 +14,8 @@ let client: SupabaseClient | null = null;
 /** 서버 주소가 설정돼 있을 때만 연결해요 (미리보기 등에서는 없음) */
 export function db(): SupabaseClient | null {
   if (!URL || !KEY) return null;
-  client ??= createClient(URL, KEY);
+  // pkce: 로그인 후 돌아온 주소의 ?code= 를 자동으로 로그인 정보로 바꿔요
+  client ??= createClient(URL, KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } });
   return client;
 }
 

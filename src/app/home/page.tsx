@@ -52,9 +52,12 @@ export default function HomePage() {
     const r = checkIn(w0);
     saveWallet(r.wallet);
     setWallet(r.wallet);
-    const msg = first
+    const login = takeFlag('toast');
+    const reward = first
       ? `🎁 시작 선물 🪙${REWARD.start} + 출석 🪙${r.coins}`
       : r.coins ? `📅 출석 보상 🪙+${r.coins}${r.gems ? ` · ${REWARD.streakDays}일 연속 💎+${r.gems}` : ''}` : '';
+    // 로그인하고 왔으면 그 안내도 같이
+    const msg = [login, reward].filter(Boolean).join(' · ');
     if (msg) {
       setToast(msg);
       setTimeout(() => setToast((t) => (t === msg ? '' : t)), 2600);

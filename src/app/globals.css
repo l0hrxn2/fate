@@ -258,3 +258,15 @@ button.wallet-pill.gem { background: #dcecff; }
   margin-left: 6px; font-size: 11px; font-weight: 900; vertical-align: middle;
   background: #ffd84d; border: 2px solid var(--line); border-radius: 999px; padding: 1px 6px;
 }
+
+/* 로그인 */
+.login .modal-text { margin-bottom: 14px; }
+.login-agree { display: flex; gap: 8px; align-items: flex-start; text-align: left; font-size: 14px; font-weight: 700; line-height: 1.5; margin-bottom: 14px; }
+.login-agree input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; }
+.login-agree a { color: inherit; text-decoration: underline; }
+.btn.login-kakao { background: #fee500; color: #191919; }
+.btn.login-google { background: #fff; color: #1f1f1f; }
+.login-close { margin-top: 12px; border: 0; background: none; font-size: 15px; font-weight: 700; color: var(--text-soft); cursor: pointer; padding: 6px; }
+.landing-login { border: 0; background: none; color: #fff; font-size: 15px; padding: 6px; cursor: pointer; text-shadow: 0 1px 0 rgba(43, 34, 32, 0.35); }
+.profile-account { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.profile-account .decor-done { flex: none; }
