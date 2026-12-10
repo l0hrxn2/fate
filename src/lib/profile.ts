@@ -28,12 +28,11 @@ export const NAME_MAX = 10;
 /** 이름: 앞뒤 빈칸을 지우고 최대 10자 */
 export const cleanName = (s: string) => [...s.trim()].slice(0, NAME_MAX).join('');
 
-/** 저장: 함께한 날(startedAt)은 그대로 두고(서버에서 받은 날이 있으면 그걸로), 이름을 안 주면 원래 이름을 남겨요 */
-export function saveProfile(input: BirthInput, name?: string, startedAt?: number): Profile {
+/** 저장: 함께한 날(startedAt)은 그대로 두고, 이름을 안 주면 원래 이름을 남겨요 */
+export function saveProfile(input: BirthInput, name?: string): Profile {
   const prev = loadProfile();
   const kept = name === undefined ? prev?.name : cleanName(name);
-  const started = startedAt && Number.isFinite(startedAt) ? startedAt : prev?.startedAt ?? Date.now();
-  const profile: Profile = { input, startedAt: started, ...(kept ? { name: kept } : {}) };
+  const profile: Profile = { input, startedAt: prev?.startedAt ?? Date.now(), ...(kept ? { name: kept } : {}) };
   try {
     window.localStorage.setItem(KEY, JSON.stringify(profile));
   } catch {

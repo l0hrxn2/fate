@@ -7,7 +7,6 @@ import InputPage from '../app/input/page';
 import ResultPage from '../app/result/page';
 import HomePage from '../app/home/page';
 import ProfilePage from '../app/profile/page';
-import PrivacyPage from '../app/privacy/page';
 
 const PAGES: Record<string, () => React.ReactElement | null> = {
   start: Landing,
@@ -15,7 +14,6 @@ const PAGES: Record<string, () => React.ReactElement | null> = {
   result: ResultPage,
   home: HomePage,
   profile: ProfilePage,
-  privacy: PrivacyPage,
 };
 
 function App() {

@@ -21,12 +21,7 @@ await build({
     'next/link': path.join(root, 'src/artifact/link.tsx'),
     'next/navigation': path.join(root, 'src/artifact/navigation.ts'),
   },
-  // 미리보기에는 서버를 연결하지 않아요 (로그인 버튼도 숨겨져요)
-  define: {
-    'process.env.NODE_ENV': '"production"',
-    'process.env.NEXT_PUBLIC_SUPABASE_URL': 'undefined',
-    'process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY': 'undefined',
-  },
+  define: { 'process.env.NODE_ENV': '"production"' },
   logLevel: 'warning',
 });
 

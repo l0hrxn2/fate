@@ -3,7 +3,6 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { NAME_MAX, cleanName, loadProfile, saveProfile, setFlag, takeFlag } from '@/lib/profile';
-import { pushInfo } from '@/lib/auth';
 import { toSolarDate, type BirthInput } from '@/lib/saju';
 
 const THIS_YEAR = new Date().getFullYear();
@@ -51,7 +50,6 @@ export default function InputPage() {
   const [error, setError] = useState('');
   // 프로필의 '정보 변경'으로 들어왔는지
   const [edit, setEdit] = useState(false);
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (takeFlag('edit')) setEdit(true);
@@ -65,7 +63,7 @@ export default function InputPage() {
 
   const maxDay = calendar === 'solar' ? new Date(year, month, 0).getDate() : 30;
 
-  const submit = async () => {
+  const submit = () => {
     if (!cleanName(name)) {
       setError('이름을 입력해 주세요.');
       return;
@@ -78,15 +76,6 @@ export default function InputPage() {
       toSolarDate(input);
     } catch {
       setError('없는 날짜예요. 음력 날짜와 윤달 여부를 다시 확인해 주세요.');
-      return;
-    }
-    // 로그인 중이면 서버에도 저장해요
-    setSaving(true);
-    try {
-      await pushInfo(input, cleanName(name));
-    } catch {
-      setSaving(false);
-      setError('저장하지 못했어요. 잠시 후 다시 해 주세요.');
       return;
     }
     saveProfile(input, name);
@@ -177,7 +166,7 @@ export default function InputPage() {
 
         {error && <p role="alert" style={{ margin: 0, color: '#c0392b', fontWeight: 700 }}>{error}</p>}
 
-        <button type="button" className="btn" disabled={saving} onClick={submit}>{edit ? '저장하기' : '내 캐릭터 만나기'}</button>
+        <button type="button" className="btn" onClick={submit}>{edit ? '저장하기' : '내 캐릭터 만나기'}</button>
       </div>
     </div>
   );
