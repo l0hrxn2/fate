@@ -67,7 +67,9 @@ export function Room({ mood, color, sitSrc, alt, decor, scroll, bubble }: RoomPr
   const blinkSrc = sitSrc.replace(/\.webp$/, '-blink.webp');
 
   return (
-    <section className="room" style={{ position: 'relative', aspectRatio: `${W} / ${H}`, borderRadius: 'var(--radius-lg)', border: '3px solid var(--line)', overflow: 'hidden', background: '#f6e3c8' }}>
+    <section className="room" style={{ borderRadius: 'var(--radius-lg)', border: '3px solid var(--line)', overflow: 'hidden', background: '#f6e3c8' }}>
+      {/* 높이를 폭 기준으로 고정해요 (aspect-ratio는 아이폰 사파리에서 높이가 어긋나요) */}
+      <div style={{ position: 'relative', width: '100%', height: 0, paddingBottom: `${(H / W) * 100}%` }}>
       {/* 벽, 바닥, 가구 */}
       <svg viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden>
         <WallArt id={decor.wall} uid={uid} />
@@ -110,6 +112,7 @@ export function Room({ mood, color, sitSrc, alt, decor, scroll, bubble }: RoomPr
 
       {/* 캐릭터 말풍선 */}
       {bubble && <div key={bubble.key} className="room-bubble" style={{ top: pct(190, H) }}>{bubble.text}</div>}
+      </div>
     </section>
   );
 }

@@ -142,7 +142,7 @@ a { color: inherit; text-decoration: none; }
 /* 방 꾸미기 판: 아래에서 올라와요. 방은 위에 그대로 보여요 */
 .toast.over-sheet { bottom: auto; top: 16px; }
 /* 방: 꾸미는 동안에는 판 위 공간에 맞게 작아져요 */
-.room { margin: 0 14px; }
+.room { margin: 0 14px; flex: none; }
 .decorating > header { display: none !important; }
 .decorating .room { margin: 12px auto 0; width: min(calc(100% - 28px), calc((60dvh - 24px) * 390 / 430)); }
 .decor-sheet {
