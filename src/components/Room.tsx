@@ -84,6 +84,8 @@ export function Room({ mood, color, sitSrc, alt, decor, scroll, bubble }: RoomPr
         {decor.floorProp && <PlacedProp id={decor.floorProp} slot="floorProp" />}
         {/* 러그 */}
         <RugArt id={decor.rug} color={color} />
+        {/* 캐릭터 그림자: 바닥에 붙어 앉은 느낌 */}
+        <ellipse cx="195" cy="369" rx="50" ry="8" fill="#3a2a24" opacity="0.18" />
       </svg>
 
       {/* 창밖 하늘: 음양 분위기에 맞춰 낮·밤·노을 */}

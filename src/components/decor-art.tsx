@@ -152,13 +152,13 @@ export function FurnitureArt({ id }: { id: string }) {
   );
 }
 
-/** 러그: 캐릭터 아래 (가운데 195,380) */
+/** 러그: 캐릭터 아래 (가운데 195,366). 캐릭터가 러그 한가운데 앉도록 맞췄어요 */
 export function RugArt({ id, color }: { id: string; color: string }) {
   if (id === 'taeguk') {
     return (
       <g>
-        <ellipse cx="195" cy="380" rx="152" ry="35" fill="#f4ece0" stroke={INK} strokeWidth="2.5" />
-        <g transform="translate(195 380) scale(1 0.225)">
+        <ellipse cx="195" cy="366" rx="152" ry="35" fill="#f4ece0" stroke={INK} strokeWidth="2.5" />
+        <g transform="translate(195 366) scale(1 0.225)">
           <path d="M-138 0 A138 138 0 0 1 138 0 A69 69 0 0 1 0 0 A69 69 0 0 0 -138 0Z" fill="#d1495b" />
           <path d="M-138 0 A138 138 0 0 0 138 0 A69 69 0 0 1 0 0 A69 69 0 0 0 -138 0Z" fill="#3d6fb6" />
         </g>
@@ -168,12 +168,12 @@ export function RugArt({ id, color }: { id: string; color: string }) {
   if (id === 'square') {
     return (
       <g>
-        <path d="M72 350 H318 L350 412 H40Z" fill={color} fillOpacity="0.35" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M82 357 H308 L334 405 H56Z" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="8 6" strokeLinejoin="round" />
+        <path d="M72 336 H318 L350 398 H40Z" fill={color} fillOpacity="0.35" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M82 343 H308 L334 391 H56Z" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="8 6" strokeLinejoin="round" />
       </g>
     );
   }
-  return <ellipse cx="195" cy="380" rx="150" ry="34" fill={color} opacity="0.28" />;
+  return <ellipse cx="195" cy="366" rx="150" ry="34" fill={color} opacity="0.28" />;
 }
 
 /** 벽장식: 왼쪽 벽 (책장 위) */
@@ -371,7 +371,7 @@ export const THUMB_VIEW: Record<DecorTab, string> = {
   wall: '0 0 110 110',
   floor: '0 276 150 150',
   furniture: '-16 140 134 140',
-  rug: '36 336 318 88',
+  rug: '36 322 318 88',
   wallDeco: '1 28 100 118',
   prop: '-4 -2 68 66',
 };
