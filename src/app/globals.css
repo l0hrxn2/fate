@@ -226,7 +226,8 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex; align-items: center; gap: 3px; border: 2px solid var(--line); background: var(--surface);
   border-radius: 999px; padding: 4px 9px; font-size: 13px; font-weight: 900; color: var(--text); white-space: nowrap;
 }
-button.wallet-pill { cursor: pointer; background: #dcecff; }
+button.wallet-pill { cursor: pointer; background: #fff3c4; }
+button.wallet-pill.gem { background: #dcecff; }
 /* 전체 / 안 산 것만 */
 .decor-filter { display: flex; gap: 6px; margin-bottom: 8px; }
 .decor-filter button {
@@ -247,3 +248,13 @@ button.wallet-pill { cursor: pointer; background: #dcecff; }
 }
 .profile-record span { font-size: 12px; font-weight: 800; color: var(--text-soft); }
 .profile-record b { font-size: 18px; font-weight: 900; }
+
+/* 충전 꾸러미 */
+.charge-kind { margin-bottom: 12px; }
+.charge-kind button { font-size: 14px; padding: 5px 14px; }
+.gem-pack.coin { background: #fff8e1; }
+.pack-bonus { font-size: 13px; color: #c0392b; }
+.pack-popular {
+  margin-left: 6px; font-size: 11px; font-weight: 900; vertical-align: middle;
+  background: #ffd84d; border: 2px solid var(--line); border-radius: 999px; padding: 1px 6px;
+}

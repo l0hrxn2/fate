@@ -15,7 +15,8 @@ interface BuyProps {
   scroll: string[];
   onConfirm: () => void;
   onCancel: () => void;
-  onCharge: () => void;
+  /** 모자란 화폐 충전 화면으로 */
+  onCharge: (currency: 'coin' | 'gem') => void;
 }
 
 export function BuyModal({ item, wallet, color, scroll, onConfirm, onCancel, onCharge }: BuyProps) {
@@ -43,7 +44,10 @@ export function BuyModal({ item, wallet, color, scroll, onConfirm, onCancel, onC
               코인이 <b>{short}개</b> 부족해요.<br />
               <span style={{ color: 'var(--text-soft)' }}>출석과 오늘의 운세로 하루 🪙{REWARD.checkIn + REWARD.fortune}까지 모을 수 있어요.</span>
             </p>
-            <div className="modal-actions"><button type="button" className="btn small" onClick={onCancel}>확인</button></div>
+            <div className="modal-actions">
+              <button type="button" className="btn small secondary" onClick={onCancel}>닫기</button>
+              <button type="button" className="btn small" onClick={() => onCharge('coin')}>코인 충전</button>
+            </div>
           </>
         ) : (
           <>
@@ -53,7 +57,7 @@ export function BuyModal({ item, wallet, color, scroll, onConfirm, onCancel, onC
             </p>
             <div className="modal-actions">
               <button type="button" className="btn small secondary" onClick={onCancel}>닫기</button>
-              <button type="button" className="btn small" onClick={onCharge}>보석 충전</button>
+              <button type="button" className="btn small" onClick={() => onCharge('gem')}>보석 충전</button>
             </div>
           </>
         )}

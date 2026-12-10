@@ -20,11 +20,19 @@ export const REWARD = {
 /** 아이템 가격: 일반·특별은 코인, 기운 소품은 보석 */
 export const PRICE = { normal: 90, special: 150, gem: 20 };
 
-/** 보석 꾸러미 (결제는 아직 준비 중) */
-export const GEM_PACKS = [
-  { gems: 10, won: 1100 },
-  { gems: 30, won: 3300 },
-  { gems: 100, won: 9900 },
+/** 충전 꾸러미 (결제는 아직 준비 중). amount + bonus 만큼 받아요. popular는 '인기' 표시 */
+export interface Pack { amount: number; bonus: number; won: number; popular?: boolean }
+
+export const COIN_PACKS: Pack[] = [
+  { amount: 100, bonus: 0, won: 990 },
+  { amount: 300, bonus: 30, won: 2900, popular: true },
+  { amount: 1000, bonus: 200, won: 9900 },
+];
+
+export const GEM_PACKS: Pack[] = [
+  { amount: 10, bonus: 0, won: 990 },
+  { amount: 30, bonus: 3, won: 2900, popular: true },
+  { amount: 100, bonus: 20, won: 9900 },
 ];
 
 /* ───────── */

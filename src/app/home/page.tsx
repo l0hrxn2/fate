@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Room } from '@/components/Room';
-import { DecorSheet } from '@/components/DecorSheet';
+import { DecorSheet, type DecorView } from '@/components/DecorSheet';
 import { BuyModal } from '@/components/BuyModal';
 import { BottomNav, type NavKey } from '@/components/BottomNav';
 import { ELEMENT_LABEL, isCharged, lackingElement, loadDecor, sajuScroll, saveDecor, type DecorItem, type DecorState } from '@/lib/decor';
@@ -30,7 +30,7 @@ export default function HomePage() {
   const [decor, setDecor] = useState<DecorState | null>(null);
   // 아래에서 올라오는 꾸미기 판 (상점·보석 충전도 이 안에 있어요)
   const [sheet, setSheet] = useState<'decor' | null>(null);
-  const [decorView, setDecorView] = useState<'items' | 'gems'>('items');
+  const [decorView, setDecorView] = useState<DecorView>('items');
   const [wallet, setWallet] = useState<Wallet | null>(null);
   // 살까요? 확인창: 사고 나면 then()으로 방에 바로 놓아요
   const [buying, setBuying] = useState<{ item: DecorItem; then?: () => void } | null>(null);
@@ -110,7 +110,7 @@ export default function HomePage() {
       setBubble({ text: '오늘 좀 잘 풀릴 것 같아', key: Date.now() });
     }
   };
-  const openDecor = (view: 'items' | 'gems' = 'items') => {
+  const openDecor = (view: DecorView = 'items') => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setDecorView(view);
     setSheet('decor');
@@ -128,8 +128,8 @@ export default function HomePage() {
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 18px 10px' }}>
         <span className="tag">{type.hanja} {josa(type.ko, '과', '와')} 함께한 지 {daysTogether(profile)}일째</span>
         <span style={{ display: 'flex', gap: 6 }}>
-          <span className="tag" aria-label={`코인 ${wallet.coins}개`}>🪙 {wallet.coins}</span>
-          <button type="button" className="tag" style={{ cursor: 'pointer' }} aria-label={`보석 ${wallet.gems}개, 충전하기`} onClick={() => openDecor('gems')}>💎 {wallet.gems}</button>
+          <button type="button" className="tag" style={{ cursor: 'pointer' }} aria-label={`코인 ${wallet.coins}개, 충전하기`} onClick={() => openDecor('coin')}>🪙 {wallet.coins}</button>
+          <button type="button" className="tag" style={{ cursor: 'pointer' }} aria-label={`보석 ${wallet.gems}개, 충전하기`} onClick={() => openDecor('gem')}>💎 {wallet.gems}</button>
         </span>
       </header>
 
@@ -220,7 +220,7 @@ export default function HomePage() {
       )}
       {buying && (
         <BuyModal item={buying.item} wallet={wallet} color={type.color} scroll={scroll} onConfirm={confirmBuy} onCancel={() => setBuying(null)}
-          onCharge={() => { setBuying(null); openDecor('gems'); }} />
+          onCharge={(c) => { setBuying(null); openDecor(c); }} />
       )}
       {toast && <div className={`toast${decorOpen ? ' over-sheet' : ''}`}>{toast}</div>}
     </div>

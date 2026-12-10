@@ -7,7 +7,7 @@ import {
   type DecorItem, type DecorState, type DecorTab, type PropSlot,
 } from '@/lib/decor';
 import type { Element } from '@/lib/saju';
-import { CURRENCY_ICON, GEM_PACKS, REWARD, isOwned, price, type Wallet } from '@/lib/wallet';
+import { COIN_PACKS, CURRENCY_ICON, GEM_PACKS, REWARD, isOwned, price, type Wallet } from '@/lib/wallet';
 
 interface Props {
   decor: DecorState;
@@ -19,14 +19,17 @@ interface Props {
   wallet: Wallet;
   /** 아직 안 산 아이템을 눌렀을 때: 사고 나면 place()로 방에 놓아요 */
   onLocked: (item: DecorItem, place: () => void) => void;
-  /** 아이템 고르기 화면 / 보석 충전 화면 */
-  view: 'items' | 'gems';
-  onView: (v: 'items' | 'gems') => void;
-  /** 보석 꾸러미를 눌렀을 때 (결제는 아직 준비 중) */
+  /** 아이템 고르기 화면 / 코인 충전 / 보석 충전 */
+  view: DecorView;
+  onView: (v: DecorView) => void;
+  /** 충전 꾸러미를 눌렀을 때 (결제는 아직 준비 중) */
   onPay: () => void;
 }
 
+export type DecorView = 'items' | 'coin' | 'gem';
+
 const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
+const num = (n: number) => n.toLocaleString('ko-KR');
 
 const SLOT_LABEL: Record<PropSlot, string> = { sill: '창턱', floorProp: '바닥' };
 
@@ -80,28 +83,45 @@ export function DecorSheet({ decor, onChange, onClose, lacking, color, scroll, w
   return (
     <div className="decor-sheet" role="dialog" aria-label="방 꾸미기">
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '14px 16px 4px' }}>
-        <b style={{ fontSize: 17, marginRight: 'auto' }}>{view === 'gems' ? '💎 보석 충전' : '방 꾸미기'}</b>
-        <span className="wallet-pill" aria-label={`코인 ${wallet.coins}개`}>🪙 {wallet.coins}</span>
-        <button type="button" className="wallet-pill gem" aria-label={`보석 ${wallet.gems}개, 충전하기`} onClick={() => onView(view === 'gems' ? 'items' : 'gems')}>
-          💎 {wallet.gems} <b>{view === 'gems' ? '×' : '+'}</b>
+        <b style={{ fontSize: 17, marginRight: 'auto' }}>{view === 'items' ? '방 꾸미기' : '충전'}</b>
+        <button type="button" className="wallet-pill" aria-label={`코인 ${wallet.coins}개, 충전하기`} onClick={() => onView('coin')}>
+          🪙 {num(wallet.coins)} <b>+</b>
+        </button>
+        <button type="button" className="wallet-pill gem" aria-label={`보석 ${wallet.gems}개, 충전하기`} onClick={() => onView('gem')}>
+          💎 {num(wallet.gems)} <b>+</b>
         </button>
         <button type="button" className="decor-done" onClick={onClose}>완료</button>
       </div>
 
-      {view === 'gems' ? (
+      {view !== 'items' ? (
         <div className="decor-body" style={{ paddingTop: 8 }}>
-          <p className="decor-hint">
+          <div className="decor-filter charge-kind">
+            <button type="button" className={view === 'coin' ? 'on' : ''} aria-pressed={view === 'coin'} onClick={() => onView('coin')}>🪙 코인</button>
+            <button type="button" className={view === 'gem' ? 'on' : ''} aria-pressed={view === 'gem'} onClick={() => onView('gem')}>💎 보석</button>
+          </div>
+          <div className="gem-packs">
+            {(view === 'coin' ? COIN_PACKS : GEM_PACKS).map((p) => {
+              const icon = view === 'coin' ? '🪙' : '💎';
+              return (
+                <button key={p.amount} type="button" className={`gem-pack ${view}`} onClick={onPay}>
+                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+                    <span style={{ fontSize: 18, fontWeight: 900 }}>
+                      {icon} {num(p.amount)}{p.bonus > 0 && <span className="pack-bonus"> + 보너스 {num(p.bonus)}</span>}
+                      {p.popular && <span className="pack-popular">⭐인기</span>}
+                    </span>
+                    {p.bonus > 0 && <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-soft)' }}>총 {icon}{num(p.amount + p.bonus)} 받아요</span>}
+                  </span>
+                  <span className="gem-won">{won(p.won)}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p style={{ margin: '10px 2px 0', fontSize: 12, color: 'var(--text-soft)' }}>
+            {view === 'coin' ? '코인으로 바닥, 벽지, 가구, 러그, 벽장식을 살 수 있어요.' : '보석으로 기운 소품을 살 수 있어요.'}
+          </p>
+          <p className="decor-hint" style={{ marginTop: 10 }}>
             📅 연속 출석 <b>{wallet.streak}/{REWARD.streakDays}일</b> · {REWARD.streakDays}일 채우면 💎{REWARD.streakGems}를 받아요
           </p>
-          <div className="gem-packs">
-            {GEM_PACKS.map((p) => (
-              <button key={p.gems} type="button" className="gem-pack" onClick={onPay}>
-                <span style={{ fontSize: 18, fontWeight: 900 }}>💎 {p.gems}</span>
-                <span className="gem-won">{won(p.won)}</span>
-              </button>
-            ))}
-          </div>
-          <p style={{ margin: '10px 2px 0', fontSize: 12, color: 'var(--text-soft)' }}>보석으로 기운 소품을 살 수 있어요.</p>
           <button type="button" className="shop-charge back" style={{ marginTop: 12 }} onClick={() => onView('items')}>← 꾸미기로</button>
         </div>
       ) : (
