@@ -9,7 +9,7 @@ interface Glow { x: number; y: number; size: number; color: string }
 const ART: Record<YinYangMood, { src: string; glows: Glow[]; stars: [number, number][] }> = {
   yang: {
     src: 'backgrounds/sky-yang.webp',
-    glows: [{ x: 80.2, y: 26.3, size: 34, color: 'rgba(255, 236, 170, 0.75)' }],
+    glows: [{ x: 80.9, y: 42, size: 25, color: 'rgba(255, 240, 190, 0.75)' }],
     stars: [],
   },
   yin: {

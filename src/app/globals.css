@@ -64,7 +64,7 @@ a { color: inherit; text-decoration: none; }
 
 /* 하늘 배경 그림: 낮(양기), 밤(음기), 노을(균형). 그림은 4:5 비율이에요. */
 .sky { position: absolute; inset: 0; overflow: hidden; container-type: size; }
-.sky.yang { background: #36b3e6; }
+.sky.yang { background: #3b84c8; }
 .sky.yin { background: #0c2c3f; }
 .sky.balanced { background: #3a78ad; }
 /* 그림은 폭과 높이를 모두 덮을 만큼 키우고, 땅(아래쪽)을 기준으로 맞춰요 */
