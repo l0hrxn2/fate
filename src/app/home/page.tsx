@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Room } from '@/components/Room';
+import { DecorSheet } from '@/components/DecorSheet';
+import { ELEMENT_LABEL, isCharged, lackingElement, loadDecor, saveDecor, type DecorState } from '@/lib/decor';
+import { pillarName } from '@/lib/saju';
 import { daysTogether, loadProfile, readProfile, type Profile, type Reading } from '@/lib/profile';
 import { dailyFortune } from '@/lib/fortune';
 import { areaReadings, type AreaKey } from '@/lib/fortune-areas';
@@ -30,26 +33,56 @@ export default function HomePage() {
   const [open, setOpen] = useState(false);
   const [area, setArea] = useState<AreaKey | null>(null);
   const [toast, setToast] = useState('');
+  const [decor, setDecor] = useState<DecorState | null>(null);
+  const [decorOpen, setDecorOpen] = useState(false);
+  const [bubble, setBubble] = useState<{ text: string; key: number } | null>(null);
 
   useEffect(() => {
     const p = loadProfile();
     if (!p) { router.replace('/'); return; }
     setProfile(p);
     setReading(readProfile(p.input));
+    setDecor(loadDecor());
   }, [router]);
 
-  if (!profile || !reading) return null;
+  // 말풍선은 3초 뒤에 사라져요
+  useEffect(() => {
+    if (!bubble) return;
+    const id = setTimeout(() => setBubble(null), 3000);
+    return () => clearTimeout(id);
+  }, [bubble]);
+
+  if (!profile || !reading || !decor) return null;
   const { saju, type, title } = reading;
+  const lacking = lackingElement(saju);
+  // 사주 족자: 오른쪽부터 년·월·일·시 (시간을 모르면 빈칸)
+  const scroll = [saju.hour ? pillarName(saju.hour) : '　　', pillarName(saju.day), pillarName(saju.month), pillarName(saju.year)];
   const fortune = dailyFortune(saju);
   const areas = areaReadings(saju, profile.input.gender, fortune);
 
-  const soon = (label: string) => {
-    setToast(`${josa(label, '은', '는')} 준비 중이에요`);
-    setTimeout(() => setToast(''), 1800);
+  const showToast = (text: string) => {
+    setToast(text);
+    setTimeout(() => setToast((t) => (t === text ? '' : t)), 1800);
+  };
+  const soon = (label: string) => showToast(`${josa(label, '은', '는')} 준비 중이에요`);
+
+  const changeDecor = (next: DecorState) => {
+    const was = isCharged(decor, lacking);
+    setDecor(next);
+    saveDecor(next);
+    if (!was && isCharged(next, lacking)) {
+      const { icon, name } = ELEMENT_LABEL[lacking];
+      showToast(`${icon}${name} 기운 충전 완료!`);
+      setBubble({ text: '오늘 좀 잘 풀릴 것 같아', key: Date.now() });
+    }
+  };
+  const openDecor = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setDecorOpen(true);
   };
 
   return (
-    <div style={{ '--accent': type.color, minHeight: '100dvh', display: 'flex', flexDirection: 'column', paddingBottom: 84 } as React.CSSProperties}>
+    <div className={decorOpen ? 'decorating' : undefined} style={{ '--accent': type.color, minHeight: '100dvh', display: 'flex', flexDirection: 'column', paddingBottom: 84 } as React.CSSProperties}>
       {/* 위쪽 바 */}
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 18px 10px' }}>
         <span className="tag">{type.hanja} {josa(type.ko, '과', '와')} 함께한 지 {daysTogether(profile)}일째</span>
@@ -57,7 +90,8 @@ export default function HomePage() {
       </header>
 
       {/* 방 */}
-      <Room mood={saju.mood} color={type.color} sitSrc={`characters/sit/${type.file}-${profile.input.gender}.webp`} alt={`${type.hanja} 캐릭터`} />
+      <Room mood={saju.mood} color={type.color} sitSrc={`characters/sit/${type.file}-${profile.input.gender}.webp`} alt={`${type.hanja} 캐릭터`}
+        decor={decor} scroll={scroll} bubble={bubble} />
 
       {/* 오늘의 기운 */}
       <section style={{ padding: '16px 14px 0' }}>
@@ -142,17 +176,21 @@ export default function HomePage() {
               <span style={{ fontSize: 12, fontWeight: 800 }}>{n.label}</span>
             </>
           );
-          const style: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, border: 0, background: 'none', cursor: 'pointer', opacity: n.key === 'home' ? 1 : 0.7 };
+          const style: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, border: 0, background: 'none', cursor: 'pointer', opacity: n.key === (decorOpen ? 'dress' : 'home') ? 1 : 0.7 };
           if (n.key === 'me') {
             // 프로필에서 들어왔다고 표시해 두면, 결과 화면 아래 버튼이 '홈으로 돌아가기'로 보여요.
             const markFromHome = () => { try { sessionStorage.setItem('fate.fromHome', '1'); } catch { /* 무시 */ } };
             return <Link key={n.key} href="/result" style={style} onClick={markFromHome}>{content}</Link>;
           }
-          if (n.key === 'home') return <span key={n.key} style={style}>{content}</span>;
+          if (n.key === 'home') return <button key={n.key} type="button" style={style} onClick={() => setDecorOpen(false)}>{content}</button>;
+          if (n.key === 'dress') return <button key={n.key} type="button" style={style} onClick={openDecor}>{content}</button>;
           return <button key={n.key} type="button" style={style} onClick={() => soon(n.label)}>{content}</button>;
         })}
       </nav>
-      {toast && <div className="toast">{toast}</div>}
+      {decorOpen && (
+        <DecorSheet decor={decor} onChange={changeDecor} onClose={() => setDecorOpen(false)} lacking={lacking} color={type.color} scroll={scroll} />
+      )}
+      {toast && <div className={`toast${decorOpen ? ' over-sheet' : ''}`}>{toast}</div>}
     </div>
   );
 }
