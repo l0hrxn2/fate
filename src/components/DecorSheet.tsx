@@ -7,6 +7,7 @@ import {
   type DecorItem, type DecorState, type DecorTab, type PropSlot,
 } from '@/lib/decor';
 import type { Element } from '@/lib/saju';
+import { CURRENCY_ICON, isOwned, price, type Wallet } from '@/lib/wallet';
 
 interface Props {
   decor: DecorState;
@@ -15,11 +16,14 @@ interface Props {
   lacking: Element;
   color: string;
   scroll: string[];
+  wallet: Wallet;
+  /** 아직 안 산 아이템을 눌렀을 때: 사고 나면 place()로 방에 놓아요 */
+  onLocked: (item: DecorItem, place: () => void) => void;
 }
 
 const SLOT_LABEL: Record<PropSlot, string> = { sill: '창턱', floorProp: '바닥' };
 
-function Thumb({ tab, id, color, scroll }: { tab: DecorTab; id: string | null; color: string; scroll: string[] }) {
+export function Thumb({ tab, id, color, scroll }: { tab: DecorTab; id: string | null; color: string; scroll: string[] }) {
   const uid = `t${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const k = new Date(Date.now() + 9 * 3600e3);
   let art = null;
@@ -36,7 +40,7 @@ function Thumb({ tab, id, color, scroll }: { tab: DecorTab; id: string | null; c
   );
 }
 
-export function DecorSheet({ decor, onChange, onClose, lacking, color, scroll }: Props) {
+export function DecorSheet({ decor, onChange, onClose, lacking, color, scroll, wallet, onLocked }: Props) {
   const [tab, setTab] = useState<DecorTab>('floor');
   const [slot, setSlot] = useState<PropSlot>('floorProp');
   const charged = isCharged(decor, lacking);
@@ -46,7 +50,7 @@ export function DecorSheet({ decor, onChange, onClose, lacking, color, scroll }:
     if (tab === 'prop') return decor[slot] === (item?.id ?? null);
     return item !== null && decor[tab] === item.id;
   };
-  const choose = (item: DecorItem | null) => {
+  const place = (item: DecorItem | null) => {
     if (tab === 'prop') {
       // 같은 소품이 다른 자리에 있으면 그 자리는 비워요
       const other: PropSlot = slot === 'sill' ? 'floorProp' : 'sill';
@@ -55,6 +59,10 @@ export function DecorSheet({ decor, onChange, onClose, lacking, color, scroll }:
     } else if (item) {
       onChange({ ...decor, [tab]: item.id });
     }
+  };
+  const choose = (item: DecorItem | null) => {
+    if (item && !isOwned(wallet, item)) onLocked(item, () => place(item));
+    else place(item);
   };
 
   const cards: (DecorItem | null)[] = tab === 'prop' ? [null, ...ITEMS.prop] : ITEMS[tab];
@@ -92,6 +100,7 @@ export function DecorSheet({ decor, onChange, onClose, lacking, color, scroll }:
           {cards.map((item) => {
             const on = selected(item);
             const mine = item?.element === lacking;
+            const cost = item && !isOwned(wallet, item) ? price(item) : null;
             return (
               <button key={item?.id ?? 'none'} type="button" className={`decor-card${on ? ' on' : ''}`} aria-pressed={on} onClick={() => choose(item)}>
                 {mine && <span className={`decor-badge${charged ? ' done' : ''}`}>{charged ? '✅ 충전 완료' : '⚡ 기운 충전'}</span>}
@@ -100,6 +109,7 @@ export function DecorSheet({ decor, onChange, onClose, lacking, color, scroll }:
                   {item?.element && <span aria-label={ELEMENT_LABEL[item.element].name}>{ELEMENT_LABEL[item.element].icon} </span>}
                   {item?.name ?? '비우기'}
                 </span>
+                {cost && <span className={`decor-price ${cost.currency}`}>🔒 {CURRENCY_ICON[cost.currency]}{cost.amount}</span>}
               </button>
             );
           })}

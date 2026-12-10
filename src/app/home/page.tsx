@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Room } from '@/components/Room';
 import { DecorSheet } from '@/components/DecorSheet';
-import { ELEMENT_LABEL, isCharged, lackingElement, loadDecor, saveDecor, type DecorState } from '@/lib/decor';
+import { BuyModal, ShopSheet } from '@/components/ShopSheet';
+import { ELEMENT_LABEL, isCharged, lackingElement, loadDecor, saveDecor, type DecorItem, type DecorState } from '@/lib/decor';
+import { REWARD, buy, checkIn, claimFortune, loadWallet, newWallet, saveWallet, type Wallet } from '@/lib/wallet';
 import { pillarName } from '@/lib/saju';
 import { daysTogether, loadProfile, readProfile, type Profile, type Reading } from '@/lib/profile';
 import { dailyFortune } from '@/lib/fortune';
@@ -34,7 +36,12 @@ export default function HomePage() {
   const [area, setArea] = useState<AreaKey | null>(null);
   const [toast, setToast] = useState('');
   const [decor, setDecor] = useState<DecorState | null>(null);
-  const [decorOpen, setDecorOpen] = useState(false);
+  // 아래에서 올라오는 판: 꾸미기 또는 상점
+  const [sheet, setSheet] = useState<'decor' | 'shop' | null>(null);
+  const [shopView, setShopView] = useState<'items' | 'gems'>('items');
+  const [wallet, setWallet] = useState<Wallet | null>(null);
+  // 살까요? 확인창: 사고 나면 then()으로 방에 바로 놓아요
+  const [buying, setBuying] = useState<{ item: DecorItem; then?: () => void } | null>(null);
   const [bubble, setBubble] = useState<{ text: string; key: number } | null>(null);
 
   useEffect(() => {
@@ -42,7 +49,22 @@ export default function HomePage() {
     if (!p) { router.replace('/'); return; }
     setProfile(p);
     setReading(readProfile(p.input));
-    setDecor(loadDecor());
+    const d = loadDecor();
+    setDecor(d);
+
+    // 출석: 처음이면 시작 선물도 같이 (무료 시험판에서 이미 놓은 아이템은 가진 걸로)
+    const first = loadWallet() === null;
+    const w0 = loadWallet() ?? newWallet([d.floor, d.wall, d.furniture, d.rug, d.wallDeco, d.sill, d.floorProp].filter((x): x is string => !!x));
+    const r = checkIn(w0);
+    saveWallet(r.wallet);
+    setWallet(r.wallet);
+    const msg = first
+      ? `🎁 시작 선물 🪙${REWARD.start} + 출석 🪙${r.coins}`
+      : r.coins ? `📅 출석 보상 🪙+${r.coins}${r.gems ? ` · ${REWARD.streakDays}일 연속 💎+${r.gems}` : ''}` : '';
+    if (msg) {
+      setToast(msg);
+      setTimeout(() => setToast((t) => (t === msg ? '' : t)), 2600);
+    }
   }, [router]);
 
   // 말풍선은 3초 뒤에 사라져요
@@ -52,7 +74,8 @@ export default function HomePage() {
     return () => clearTimeout(id);
   }, [bubble]);
 
-  if (!profile || !reading || !decor) return null;
+  if (!profile || !reading || !decor || !wallet) return null;
+  const decorOpen = sheet !== null;
   const { saju, type, title } = reading;
   const lacking = lackingElement(saju);
   // 사주 족자: 오른쪽부터 년·월·일·시 (시간을 모르면 빈칸)
@@ -60,9 +83,27 @@ export default function HomePage() {
   const fortune = dailyFortune(saju);
   const areas = areaReadings(saju, profile.input.gender, fortune);
 
-  const showToast = (text: string) => {
+  const showToast = (text: string, ms = 1800) => {
     setToast(text);
-    setTimeout(() => setToast((t) => (t === text ? '' : t)), 1800);
+    setTimeout(() => setToast((t) => (t === text ? '' : t)), ms);
+  };
+  const changeWallet = (w: Wallet) => { setWallet(w); saveWallet(w); };
+
+  const toggleFortune = () => {
+    if (!open) {
+      const r = claimFortune(wallet);
+      if (r.coins) { changeWallet(r.wallet); showToast(`🔮 오늘의 운세 보상 🪙+${r.coins}`); }
+    }
+    setOpen(!open);
+  };
+  const confirmBuy = () => {
+    if (!buying) return;
+    const r = buy(wallet, buying.item);
+    if (!r.ok) return;
+    changeWallet(r.wallet);
+    setBuying(null);
+    if (buying.then) buying.then();
+    else showToast(`${josa(buying.item.name, '을', '를')} 샀어요! 꾸미기에서 놓아 보세요`, 2200);
   };
   const soon = (label: string) => showToast(`${josa(label, '은', '는')} 준비 중이에요`);
 
@@ -76,9 +117,10 @@ export default function HomePage() {
       setBubble({ text: '오늘 좀 잘 풀릴 것 같아', key: Date.now() });
     }
   };
-  const openDecor = () => {
+  const openSheet = (s: 'decor' | 'shop', view: 'items' | 'gems' = 'items') => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setDecorOpen(true);
+    setShopView(view);
+    setSheet(s);
   };
 
   return (
@@ -86,7 +128,10 @@ export default function HomePage() {
       {/* 위쪽 바 */}
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 18px 10px' }}>
         <span className="tag">{type.hanja} {josa(type.ko, '과', '와')} 함께한 지 {daysTogether(profile)}일째</span>
-        <span className="tag">🪙 0</span>
+        <span style={{ display: 'flex', gap: 6 }}>
+          <span className="tag" aria-label={`코인 ${wallet.coins}개`}>🪙 {wallet.coins}</span>
+          <button type="button" className="tag" style={{ cursor: 'pointer' }} aria-label={`보석 ${wallet.gems}개, 충전하기`} onClick={() => openSheet('shop', 'gems')}>💎 {wallet.gems}</button>
+        </span>
       </header>
 
       {/* 방 */}
@@ -96,7 +141,7 @@ export default function HomePage() {
       {/* 오늘의 기운 */}
       <section style={{ padding: '16px 14px 0' }}>
         <div className="card">
-          <button type="button" onClick={() => setOpen(!open)} style={{ width: '100%', textAlign: 'left', cursor: 'pointer', background: 'none', border: 0, padding: 0 }}>
+          <button type="button" onClick={toggleFortune} style={{ width: '100%', textAlign: 'left', cursor: 'pointer', background: 'none', border: 0, padding: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-soft)' }}>
                 오늘의 운세 · {todayLabel()}
@@ -176,19 +221,29 @@ export default function HomePage() {
               <span style={{ fontSize: 12, fontWeight: 800 }}>{n.label}</span>
             </>
           );
-          const style: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, border: 0, background: 'none', cursor: 'pointer', opacity: n.key === (decorOpen ? 'dress' : 'home') ? 1 : 0.7 };
+          const style: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, border: 0, background: 'none', cursor: 'pointer', opacity: n.key === (sheet === 'decor' ? 'dress' : sheet === 'shop' ? 'shop' : 'home') ? 1 : 0.7 };
           if (n.key === 'me') {
             // 프로필에서 들어왔다고 표시해 두면, 결과 화면 아래 버튼이 '홈으로 돌아가기'로 보여요.
             const markFromHome = () => { try { sessionStorage.setItem('fate.fromHome', '1'); } catch { /* 무시 */ } };
             return <Link key={n.key} href="/result" style={style} onClick={markFromHome}>{content}</Link>;
           }
-          if (n.key === 'home') return <button key={n.key} type="button" style={style} onClick={() => setDecorOpen(false)}>{content}</button>;
-          if (n.key === 'dress') return <button key={n.key} type="button" style={style} onClick={openDecor}>{content}</button>;
+          if (n.key === 'home') return <button key={n.key} type="button" style={style} onClick={() => setSheet(null)}>{content}</button>;
+          if (n.key === 'dress') return <button key={n.key} type="button" style={style} onClick={() => openSheet('decor')}>{content}</button>;
+          if (n.key === 'shop') return <button key={n.key} type="button" style={style} onClick={() => openSheet('shop')}>{content}</button>;
           return <button key={n.key} type="button" style={style} onClick={() => soon(n.label)}>{content}</button>;
         })}
       </nav>
-      {decorOpen && (
-        <DecorSheet decor={decor} onChange={changeDecor} onClose={() => setDecorOpen(false)} lacking={lacking} color={type.color} scroll={scroll} />
+      {sheet === 'decor' && (
+        <DecorSheet decor={decor} onChange={changeDecor} onClose={() => setSheet(null)} lacking={lacking} color={type.color} scroll={scroll}
+          wallet={wallet} onLocked={(item, place) => setBuying({ item, then: place })} />
+      )}
+      {sheet === 'shop' && (
+        <ShopSheet wallet={wallet} lacking={lacking} color={type.color} scroll={scroll} view={shopView} onView={setShopView}
+          onBuy={(item) => setBuying({ item })} onClose={() => setSheet(null)} onPay={() => showToast('결제는 준비 중이에요')} />
+      )}
+      {buying && (
+        <BuyModal item={buying.item} wallet={wallet} color={type.color} scroll={scroll} onConfirm={confirmBuy} onCancel={() => setBuying(null)}
+          onCharge={() => { setBuying(null); openSheet('shop', 'gems'); }} />
       )}
       {toast && <div className={`toast${decorOpen ? ' over-sheet' : ''}`}>{toast}</div>}
     </div>

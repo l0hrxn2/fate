@@ -13,51 +13,55 @@ export const TABS: { key: DecorTab; label: string }[] = [
   { key: 'prop', label: '기운 소품' },
 ];
 
+/** 가격 등급: 기본(무료) · 일반 · 특별(코인) · 보석. 가격은 wallet.ts의 PRICE 표에서 정해요 */
+export type Tier = 'free' | 'normal' | 'special' | 'gem';
+
 export interface DecorItem {
   id: string;
   name: string;
+  tier: Tier;
   /** 기운 소품만: 어떤 기운을 채워 주는지 */
   element?: Element;
 }
 
 export const ITEMS: Record<DecorTab, DecorItem[]> = {
   floor: [
-    { id: 'wood', name: '원목' },
-    { id: 'tatami', name: '다다미' },
-    { id: 'checker', name: '체크 타일' },
+    { id: 'wood', tier: 'free', name: '원목' },
+    { id: 'tatami', tier: 'normal', name: '다다미' },
+    { id: 'checker', tier: 'normal', name: '체크 타일' },
   ],
   wall: [
-    { id: 'stripe', name: '크림 줄무늬' },
-    { id: 'hanji', name: '한지' },
-    { id: 'stars', name: '별무늬' },
+    { id: 'stripe', tier: 'free', name: '크림 줄무늬' },
+    { id: 'hanji', tier: 'normal', name: '한지' },
+    { id: 'stars', tier: 'special', name: '별무늬' },
   ],
   furniture: [
-    { id: 'bookshelf', name: '책장' },
-    { id: 'yakjang', name: '약장' },
-    { id: 'teatable', name: '찻상' },
+    { id: 'bookshelf', tier: 'free', name: '책장' },
+    { id: 'yakjang', tier: 'special', name: '약장' },
+    { id: 'teatable', tier: 'special', name: '찻상' },
   ],
   rug: [
-    { id: 'round', name: '동그란 러그' },
-    { id: 'taeguk', name: '태극 러그' },
-    { id: 'square', name: '네모 러그' },
+    { id: 'round', tier: 'free', name: '동그란 러그' },
+    { id: 'taeguk', tier: 'special', name: '태극 러그' },
+    { id: 'square', tier: 'normal', name: '네모 러그' },
   ],
   wallDeco: [
-    { id: 'frame', name: '산 액자' },
-    { id: 'scroll', name: '내 사주 족자' },
-    { id: 'calendar', name: '달력' },
+    { id: 'frame', tier: 'free', name: '산 액자' },
+    { id: 'scroll', tier: 'special', name: '내 사주 족자' },
+    { id: 'calendar', tier: 'normal', name: '달력' },
   ],
   prop: [
-    { id: 'plant', name: '기본 화분' },
-    { id: 'bamboo', name: '대나무 화분', element: 'wood' },
-    { id: 'orchid', name: '난초', element: 'wood' },
-    { id: 'candle', name: '촛불', element: 'fire' },
-    { id: 'lantern', name: '청사초롱', element: 'fire' },
-    { id: 'pottery', name: '도자기', element: 'earth' },
-    { id: 'stones', name: '돌탑', element: 'earth' },
-    { id: 'bell', name: '종', element: 'metal' },
-    { id: 'coins', name: '엽전 더미', element: 'metal' },
-    { id: 'fishbowl', name: '어항', element: 'water' },
-    { id: 'fountain', name: '분수', element: 'water' },
+    { id: 'plant', tier: 'free', name: '기본 화분' },
+    { id: 'bamboo', tier: 'gem', name: '대나무 화분', element: 'wood' },
+    { id: 'orchid', tier: 'gem', name: '난초', element: 'wood' },
+    { id: 'candle', tier: 'gem', name: '촛불', element: 'fire' },
+    { id: 'lantern', tier: 'gem', name: '청사초롱', element: 'fire' },
+    { id: 'pottery', tier: 'gem', name: '도자기', element: 'earth' },
+    { id: 'stones', tier: 'gem', name: '돌탑', element: 'earth' },
+    { id: 'bell', tier: 'gem', name: '종', element: 'metal' },
+    { id: 'coins', tier: 'gem', name: '엽전 더미', element: 'metal' },
+    { id: 'fishbowl', tier: 'gem', name: '어항', element: 'water' },
+    { id: 'fountain', tier: 'gem', name: '분수', element: 'water' },
   ],
 };
 
