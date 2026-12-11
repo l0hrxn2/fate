@@ -7,6 +7,7 @@ import { Sky } from '@/components/Sky';
 import { loadProfile } from '@/lib/profile';
 import { LoginSheet } from '@/components/LoginSheet';
 import { loginAvailable as hasLoginServer, useAccount } from '@/lib/auth';
+import { peekInvite } from '@/lib/friends';
 
 const PARADE = ['gap-m', 'byeong-f', 'gye-m', 'sin-f', 'mu-m'];
 
@@ -14,7 +15,11 @@ export default function Landing() {
   const [hasProfile, setHasProfile] = useState(false);
   const [login, setLogin] = useState(false);
   const account = useAccount();
-  useEffect(() => setHasProfile(loadProfile() !== null), []);
+  const [invited, setInvited] = useState(false);
+  useEffect(() => {
+    setHasProfile(loadProfile() !== null);
+    setInvited(peekInvite() !== null);
+  }, []);
 
   return (
     <div style={{ position: 'relative', minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
@@ -50,6 +55,9 @@ export default function Landing() {
       </div>
 
       <div style={{ position: 'relative', padding: '0 24px 40px', display: 'grid', gap: 12 }}>
+        {invited && !hasProfile && (
+          <p className="landing-invite">🎟️ 친구 초대를 받았어요! 내 캐릭터를 만들면 친구가 될 수 있어요</p>
+        )}
         <Link href="/input" className="btn">내 캐릭터 찾기</Link>
         {hasProfile && (
           <Link href="/home" className="btn secondary">내 캐릭터 보러 가기</Link>

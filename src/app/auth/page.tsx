@@ -28,7 +28,7 @@ export default function AuthPage() {
       const { data } = await c.auth.getSession();
       if (!data.session) throw new Error('로그인 정보를 받지 못했어요');
       const next = await afterLogin();
-      if (next === '/home') setFlag('toast', '로그인했어요');
+      if (next !== '/input') setFlag('toast', '로그인했어요');
       router.replace(next);
     })().catch((e: Error) => setError(e.message));
   }, [router]);

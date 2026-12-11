@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { api, db, type Me } from './api';
 import { loadProfile, saveProfile } from './profile';
+import { peekInvite } from './friends';
 import type { BirthInput } from './saju';
 
 export type Provider = 'kakao' | 'google';
@@ -66,16 +67,18 @@ function keepOnDevice(me: Me) {
  * - 처음이고 기기에 기록이 있으면: 이름·생년월일·함께한 날을 서버로 옮겨요 → 홈
  * - 기록이 없거나 이름이 없으면: 정보 입력 화면으로
  */
-export async function afterLogin(): Promise<'/home' | '/input'> {
+export async function afterLogin(): Promise<'/home' | '/input' | '/friends'> {
+  // 초대 링크로 왔으면 친구 탭으로
+  const done = peekInvite() ? '/friends' : '/home';
   const me = await api.me();
   if (me) {
     keepOnDevice(me);
-    return '/home';
+    return done;
   }
   const local = loadProfile();
   if (local?.name) {
     await api.createAccount(local.input, local.name, local.startedAt);
-    return '/home';
+    return done;
   }
   return '/input';
 }

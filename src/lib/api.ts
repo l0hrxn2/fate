@@ -68,6 +68,35 @@ export interface Me {
 }
 
 export type BuyResult = { ok: true; wallet: ServerWallet } | { ok: false; currency: Currency; short: number };
+/** 친구에게 보이는 회원 정보 */
+export interface FriendCard {
+  id: string;
+  name: string;
+  gender: 'm' | 'f';
+  day_stem: number;
+  day_branch: number;
+  mood: 'yang' | 'yin' | 'balanced';
+  elements: Record<Element, number>;
+  started_at: string;
+  /** 친구가 된 날 (신청이면 신청한 날) */
+  since: string;
+}
+
+export interface FriendLists {
+  code: string;
+  max: number;
+  friends: FriendCard[];
+  incoming: FriendCard[];
+  outgoing: FriendCard[];
+}
+
+/** 친구 방 놀러가기 */
+export interface FriendView extends FriendCard {
+  room: DecorState;
+  /** 친구가 공개했을 때만 날짜 */
+  birth: Pick<ServerBirth, 'calendar' | 'year' | 'month' | 'day' | 'leap_month'> | null;
+}
+
 export type UnlockResult = { ok: true; wallet: ServerWalletFull } | { ok: false; currency?: 'gem'; short?: number };
 export type FriendRequestResult = 'sent' | 'accepted' | 'not_found' | 'self' | 'already' | 'limit' | 'their_limit';
 export type FriendRespondResult = 'accepted' | 'rejected' | 'not_found' | 'limit' | 'their_limit';
@@ -129,6 +158,9 @@ export const api = {
   /** 회원 탈퇴: 서버의 내 정보를 모두 지워요 */
   deleteAccount: () => rpc<boolean>('delete_account'),
 
+  myFriends: () => rpc<FriendLists>('my_friends'),
+  /** 친구가 아니면 null */
+  friendView: (id: string) => rpc<FriendView | null>('friend_view', { p_friend: id }),
   myFriendCode: () => rpc<string>('my_friend_code'),
   sendFriendRequest: (code: string) => rpc<FriendRequestResult>('send_friend_request', { p_code: code }),
   respondFriendRequest: (from: string, accept: boolean) =>

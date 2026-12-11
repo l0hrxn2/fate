@@ -134,7 +134,7 @@ export default function ReadingPage() {
   const onNav = (key: NavKey) => {
     if (key === 'home') router.push('/home');
     else if (key === 'profile') router.push('/profile');
-    else if (key === 'friends') showToast('친구는 준비 중이에요');
+    else if (key === 'friends') router.push('/friends');
   };
   const ask = (key: NyKey, name: string) => setAsking({ key, name });
   const done = (w: Wallet, how: string) => {

@@ -67,10 +67,9 @@ export default function ProfilePage() {
     setToast(text);
     setTimeout(() => setToast((t) => (t === text ? '' : t)), ms);
   };
-  const soon = (label: string) => say(`${label}는 준비 중이에요`);
   const onNav = (key: NavKey) => {
     if (key === 'home') router.push('/home');
-    else if (key === 'friends') soon('친구');
+    else if (key === 'friends') router.push('/friends');
     else if (key === 'reading') router.push('/reading');
   };
   const editInfo = () => { setFlag('edit'); router.push('/input'); };

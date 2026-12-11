@@ -279,3 +279,15 @@ button.wallet-pill.gem { background: #dcecff; }
 .profile-switch input:checked { background: var(--accent, #6aa36f); }
 .profile-switch input:checked::after { left: 22px; }
 .profile-leave { flex-basis: 100%; background: none; border: none; padding: 4px 0 0; color: var(--text-soft); font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; text-align: right; }
+
+/* 친구 */
+.friend-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; background: var(--surface); border: 3px solid var(--line); border-radius: 18px; box-shadow: 0 3px 0 var(--line); text-align: left; color: var(--text); font: inherit; }
+button.friend-row { cursor: pointer; }
+.friend-row .decor-done { flex: none; }
+.friend-face { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--line); overflow: hidden; display: block; }
+.friend-face img { width: 100%; height: 160%; object-fit: cover; object-position: top; display: block; }
+.friend-section { display: grid; gap: 8px; }
+.friend-section h2 { margin: 4px 2px 0; font-size: 15px; font-weight: 900; }
+.friend-code { font-size: 30px; font-weight: 900; letter-spacing: 4px; text-align: center; padding: 6px 0; background: #faf4ec; border-radius: 14px; }
+.friend-input { flex: 1; min-width: 0; height: 46px; border: 3px solid var(--line); border-radius: 14px; padding: 0 12px; font: inherit; font-size: 18px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+.landing-invite { margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.92); color: var(--text); font-weight: 800; font-size: 14px; text-align: center; border: 3px solid var(--line); }

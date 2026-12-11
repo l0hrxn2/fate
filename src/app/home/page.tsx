@@ -111,7 +111,6 @@ export default function HomePage() {
     if (buying.then) buying.then();
     else showToast(`${josa(buying.item.name, '을', '를')} 샀어요!`);
   };
-  const soon = (label: string) => showToast(`${josa(label, '은', '는')} 준비 중이에요`);
 
   const changeDecor = (next: DecorState) => {
     const was = isCharged(decor, lacking);
@@ -132,7 +131,7 @@ export default function HomePage() {
     if (key === 'home') setSheet(null);
     else if (key === 'profile') router.push('/profile');
     else if (key === 'reading') router.push('/reading');
-    else soon('친구');
+    else router.push('/friends');
   };
 
   return (
