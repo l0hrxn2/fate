@@ -1,10 +1,10 @@
 // 서버(Supabase)와 주고받는 일은 모두 이 파일에서 해요.
-// 로그인과 내 정보(이름·생년월일)는 서버를 써요. 코인·방 꾸미기는 3단계에서 서버로 옮겨요.
+// 로그인하면 내 정보·코인·방·쿠폰은 모두 서버에 저장돼요 (로그인 안 하면 기기에만).
 // 코인·보석·아이템·친구는 서버 기능(rpc)으로만 바뀌고, 숫자 검사도 서버가 해요.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DecorState } from './decor';
 import { computeSaju, type BirthInput, type Element } from './saju';
-import type { Currency } from './wallet';
+import type { CouponKind, Currency } from './wallet';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -53,15 +53,22 @@ export interface ServerWallet {
   fortune_day: string | null;
 }
 
+/** 지갑 한 묶음: 코인·보석·출석 + 가진 아이템·쿠폰·연 신년운세 */
+export interface ServerWalletFull extends ServerWallet {
+  owned: string[];
+  coupons: { id: string; kind: CouponKind; used_for: string | null }[];
+  unlocked: string[];
+}
+
 export interface Me {
   profile: ServerProfile;
   birth: ServerBirth;
-  wallet: ServerWallet;
+  wallet: ServerWalletFull;
   room: DecorState;
-  owned: string[];
 }
 
 export type BuyResult = { ok: true; wallet: ServerWallet } | { ok: false; currency: Currency; short: number };
+export type UnlockResult = { ok: true; wallet: ServerWalletFull } | { ok: false; currency?: 'gem'; short?: number };
 export type FriendRequestResult = 'sent' | 'accepted' | 'not_found' | 'self' | 'already' | 'limit' | 'their_limit';
 export type FriendRespondResult = 'accepted' | 'rejected' | 'not_found' | 'limit' | 'their_limit';
 
@@ -117,6 +124,10 @@ export const api = {
   claimFortune: () => rpc<{ coins: number; wallet: ServerWallet }>('claim_fortune'),
   buyItem: (id: string) => rpc<BuyResult>('buy_item', { p_item: id }),
   saveRoom: (decor: DecorState) => rpc<DecorState>('save_room', { p_decor: decor }),
+  unlockWithGems: (key: string) => rpc<UnlockResult>('unlock_with_gems', { p_key: key }),
+  unlockWithCoupon: (key: string) => rpc<UnlockResult>('unlock_with_coupon', { p_key: key }),
+  /** 회원 탈퇴: 서버의 내 정보를 모두 지워요 */
+  deleteAccount: () => rpc<boolean>('delete_account'),
 
   myFriendCode: () => rpc<string>('my_friend_code'),
   sendFriendRequest: (code: string) => rpc<FriendRequestResult>('send_friend_request', { p_code: code }),

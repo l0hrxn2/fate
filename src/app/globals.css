@@ -270,3 +270,12 @@ button.wallet-pill.gem { background: #dcecff; }
 .landing-login { border: 0; background: none; color: #fff; font-size: 15px; padding: 6px; cursor: pointer; text-shadow: 0 1px 0 rgba(43, 34, 32, 0.35); }
 .profile-account { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 700; line-height: 1.5; }
 .profile-account .decor-done { flex: none; }
+.profile-account { flex-wrap: wrap; }
+.profile-account > span { flex: 1; }
+.profile-switch { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 2px dashed #eadfd2; cursor: pointer; }
+.profile-switch small { color: var(--text-soft); font-weight: 600; }
+.profile-switch input { flex: none; appearance: none; width: 48px; height: 28px; border-radius: 999px; border: 3px solid var(--line); background: #e9dfd3; position: relative; cursor: pointer; transition: background .15s; }
+.profile-switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--line); transition: left .15s; box-sizing: border-box; }
+.profile-switch input:checked { background: var(--accent, #6aa36f); }
+.profile-switch input:checked::after { left: 22px; }
+.profile-leave { flex-basis: 100%; background: none; border: none; padding: 4px 0 0; color: var(--text-soft); font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; text-align: right; }

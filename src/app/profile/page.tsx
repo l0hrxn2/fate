@@ -4,11 +4,14 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Room } from '@/components/Room';
 import { BottomNav, type NavKey } from '@/components/BottomNav';
-import { ELEMENT_LABEL, ITEMS, isCharged, lackingElement, loadDecor, sajuScroll, type DecorState } from '@/lib/decor';
+import { ELEMENT_LABEL, ITEMS, isCharged, lackingElement, sajuScroll, type DecorState } from '@/lib/decor';
 import { birthLabel, daysTogether, loadProfile, readProfile, setFlag, takeFlag, type Profile, type Reading } from '@/lib/profile';
 import { LoginSheet } from '@/components/LoginSheet';
 import { PROVIDER_LABEL, loginAvailable, signOut, useAccount } from '@/lib/auth';
-import { isOwned, kstDay, loadWallet, newWallet, type Wallet } from '@/lib/wallet';
+import { isOwned, kstDay, type Wallet } from '@/lib/wallet';
+import { SERVER_ERROR, loadState } from '@/lib/store';
+import { api } from '@/lib/api';
+import { LoadError } from '@/components/LoadError';
 
 /** 연속 출석: 어제나 오늘 출석했을 때만 이어지고 있어요 */
 function liveStreak(w: Wallet, now = Date.now()) {
@@ -24,14 +27,26 @@ export default function ProfilePage() {
   const [toast, setToast] = useState('');
   const [login, setLogin] = useState(false);
   const account = useAccount();
+  const [server, setServer] = useState(false);
+  const [birthPublic, setBirthPublic] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  // 로그인 중이면 서버에서, 아니면 이 기기에서 (로그아웃·탈퇴 뒤에도 다시 불러요)
+  const reload = () =>
+    loadState().then((st) => {
+      setServer(st.server);
+      setDecor(st.decor);
+      setWallet(st.wallet);
+      setBirthPublic(st.birthPublic);
+    });
 
   useEffect(() => {
     const p = loadProfile();
     if (!p) { router.replace('/'); return; }
     setProfile(p);
     setReading(readProfile(p.input));
-    setDecor(loadDecor());
-    setWallet(loadWallet() ?? newWallet());
+    reload().catch(() => setLoadFailed(true));
     // 정보 변경을 저장하고 돌아왔으면 안내
     const msg = takeFlag('toast');
     if (msg) {
@@ -40,6 +55,7 @@ export default function ProfilePage() {
     }
   }, [router]);
 
+  if (loadFailed) return <LoadError />;
   if (!profile || !reading || !decor || !wallet) return null;
   const { saju, type } = reading;
   const lacking = lackingElement(saju);
@@ -47,10 +63,11 @@ export default function ProfilePage() {
   const all = Object.values(ITEMS).flat();
   const owned = all.filter((i) => isOwned(wallet, i)).length;
 
-  const soon = (label: string) => {
-    setToast(`${label}는 준비 중이에요`);
-    setTimeout(() => setToast(''), 1800);
+  const say = (text: string, ms = 1800) => {
+    setToast(text);
+    setTimeout(() => setToast((t) => (t === text ? '' : t)), ms);
   };
+  const soon = (label: string) => say(`${label}는 준비 중이에요`);
   const onNav = (key: NavKey) => {
     if (key === 'home') router.push('/home');
     else if (key === 'friends') soon('친구');
@@ -60,8 +77,27 @@ export default function ProfilePage() {
   const openSaju = () => { setFlag('from', 'profile'); router.push('/result'); };
   const logout = async () => {
     await signOut();
-    setToast('로그아웃했어요. 이 기기에서는 계속 쓸 수 있어요');
-    setTimeout(() => setToast(''), 2200);
+    await reload().catch(() => setLoadFailed(true));
+    say('로그아웃했어요. 이 기기에서는 계속 쓸 수 있어요', 2200);
+  };
+  const toggleBirth = () => {
+    const v = !birthPublic;
+    setBirthPublic(v);
+    api.setBirthPublic(v)
+      .then(() => say(v ? '친구에게 생년월일을 보여 줘요' : '생년월일을 숨겼어요'))
+      .catch(() => { setBirthPublic(!v); say(SERVER_ERROR); });
+  };
+  const leave = async () => {
+    try {
+      await api.deleteAccount();
+    } catch {
+      say(SERVER_ERROR);
+      return;
+    }
+    setLeaving(false);
+    await signOut();
+    await reload().catch(() => setLoadFailed(true));
+    say('탈퇴했어요. 서버에 있던 기록을 모두 지웠어요', 2600);
   };
 
   const info: [string, string][] = [
@@ -122,6 +158,20 @@ export default function ProfilePage() {
               <>
                 <span>{account.provider ? `${PROVIDER_LABEL[account.provider]} 계정으로 로그인했어요` : '로그인했어요'}</span>
                 <button type="button" className="decor-done" style={{ background: 'var(--surface)', color: 'var(--text)' }} onClick={logout}>로그아웃</button>
+                {server && (
+                  <>
+                    {/* 생년월일 공개: 날짜만, 태어난 시각은 누구에게도 안 보여요 */}
+                    <label className="profile-switch">
+                      <span>
+                        <b>친구에게 생년월일 보여 주기</b>
+                        <br />
+                        <small>날짜만 보여요. 태어난 시각은 안 보여요</small>
+                      </span>
+                      <input type="checkbox" role="switch" checked={birthPublic} onChange={toggleBirth} />
+                    </label>
+                    <button type="button" className="profile-leave" onClick={() => setLeaving(true)}>회원 탈퇴</button>
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -136,6 +186,21 @@ export default function ProfilePage() {
       <BottomNav active="profile" onSelect={onNav} />
       {toast && <div className="toast">{toast}</div>}
       {login && <LoginSheet onClose={() => setLogin(false)} />}
+      {leaving && (
+        <div className="modal-backdrop" onClick={() => setLeaving(false)}>
+          <div className="card modal" role="dialog" aria-label="회원 탈퇴" onClick={(e) => e.stopPropagation()}>
+            <h2 style={{ margin: '0 0 6px', fontSize: 19 }}>정말 탈퇴할까요?</h2>
+            <p className="modal-text">
+              서버에 있는 내 정보, 코인·보석, 산 아이템, 쿠폰, 친구가 모두 지워지고 되돌릴 수 없어요.
+              이 기기에 저장된 기록은 남아서 로그인 없이 계속 쓸 수 있어요.
+            </p>
+            <div style={{ display: 'grid', gap: 8 }}>
+              <button type="button" className="btn" style={{ background: '#c0392b' }} onClick={leave}>탈퇴하기</button>
+              <button type="button" className="btn secondary" onClick={() => setLeaving(false)}>그만두기</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

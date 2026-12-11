@@ -1,5 +1,5 @@
 // 로그인: 카카오·구글. 로그인 없이도 지금처럼 쓸 수 있고, 로그인하면 내 정보가 서버에 저장돼요.
-// 3단계 전까지 코인·방 꾸미기는 아직 기기에 저장돼요.
+// 로그인 중에는 코인·방·쿠폰도 서버에 저장돼요 (store.ts).
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { api, db, type Me } from './api';

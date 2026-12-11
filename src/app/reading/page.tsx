@@ -5,9 +5,10 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { BottomNav, type NavKey } from '@/components/BottomNav';
 import { loadProfile, readProfile, type Profile, type Reading } from '@/lib/profile';
 import {
-  NY_PRICE, couponKindFor, freeCoupon, isUnlocked, loadWallet, newWallet, nyFieldKey, nyPrice, saveWallet,
-  unlockWithCoupon, unlockWithGems, type Coupon, type NyKey, type Wallet,
+  NY_PRICE, couponKindFor, freeCoupon, isUnlocked, nyFieldKey, nyPrice, type Coupon, type NyKey, type Wallet,
 } from '@/lib/wallet';
+import { SERVER_ERROR, doUnlockCoupon, doUnlockGems, loadState } from '@/lib/store';
+import { LoadError } from '@/components/LoadError';
 import { NEW_YEAR, analyzeYear } from '@/lib/newyear';
 import { luckyElement, overallFlow } from '@/lib/newyear-overall';
 import { fieldReadings, type FieldReading } from '@/lib/newyear-fields';
@@ -96,15 +97,16 @@ export default function ReadingPage() {
   const [asking, setAsking] = useState<{ key: NyKey; name: string } | null>(null);
   const [openField, setOpenField] = useState<string | null>(null);
   const [toast, setToast] = useState('');
+  // true: 로그인 중이라 서버에 저장
+  const [server, setServer] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     const p = loadProfile();
     if (!p) { router.replace('/'); return; }
     setProfile(p);
     setReading(readProfile(p.input));
-    const w = loadWallet() ?? newWallet();
-    saveWallet(w);
-    setWallet(w);
+    loadState().then((st) => { setServer(st.server); setWallet(st.wallet); }).catch(() => setLoadFailed(true));
   }, [router]);
 
   const now = nowKst();
@@ -115,6 +117,7 @@ export default function ReadingPage() {
     return monthlyReadings(a)[now.month - 1];
   }, [profile, year, now.year, now.month]);
 
+  if (loadFailed) return <LoadError />;
   if (!profile || !reading || !wallet || !year || !thisMonth) return null;
   const { type } = reading;
   const overall = overallFlow(year);
@@ -128,7 +131,6 @@ export default function ReadingPage() {
     setToast(text);
     setTimeout(() => setToast((t) => (t === text ? '' : t)), ms);
   };
-  const changeWallet = (w: Wallet) => { setWallet(w); saveWallet(w); };
   const onNav = (key: NavKey) => {
     if (key === 'home') router.push('/home');
     else if (key === 'profile') router.push('/profile');
@@ -136,7 +138,7 @@ export default function ReadingPage() {
   };
   const ask = (key: NyKey, name: string) => setAsking({ key, name });
   const done = (w: Wallet, how: string) => {
-    changeWallet(w);
+    setWallet(w);
     showToast(`🔓 ${asking ? josa(asking.name, '을', '를') : ''} ${how} 열었어요`);
     if (asking?.key.startsWith('ny2027.field.')) setOpenField(asking.key.slice('ny2027.field.'.length));
     setAsking(null);
@@ -274,8 +276,8 @@ export default function ReadingPage() {
       <BottomNav active="reading" onSelect={onNav} />
       {asking && (
         <UnlockModal wallet={wallet} k={asking.key} name={asking.name} onCancel={() => setAsking(null)}
-          onCoupon={() => { const w = unlockWithCoupon(wallet, asking.key); if (w) done(w, '쿠폰으로'); }}
-          onGems={() => { const r = unlockWithGems(wallet, asking.key); if (r.ok) done(r.wallet, '보석으로'); }}
+          onCoupon={() => { doUnlockCoupon(wallet, asking.key, server).then((w) => { if (w) done(w, '쿠폰으로'); }).catch(() => showToast(SERVER_ERROR)); }}
+          onGems={() => { doUnlockGems(wallet, asking.key, server).then((r) => { if (r.ok) done(r.wallet, '보석으로'); }).catch(() => showToast(SERVER_ERROR)); }}
           onCharge={() => { setAsking(null); showToast('결제는 준비 중이에요'); }} />
       )}
       {toast && <div className="toast">{toast}</div>}

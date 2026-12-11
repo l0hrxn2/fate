@@ -6,12 +6,14 @@ import { Room } from '@/components/Room';
 import { DecorSheet, type DecorView } from '@/components/DecorSheet';
 import { BuyModal } from '@/components/BuyModal';
 import { BottomNav, type NavKey } from '@/components/BottomNav';
-import { ELEMENT_LABEL, isCharged, lackingElement, loadDecor, sajuScroll, saveDecor, type DecorItem, type DecorState } from '@/lib/decor';
-import { REWARD, buy, checkIn, claimFortune, loadWallet, newWallet, saveWallet, type Wallet } from '@/lib/wallet';
+import { ELEMENT_LABEL, isCharged, lackingElement, sajuScroll, type DecorItem, type DecorState } from '@/lib/decor';
+import { REWARD, type Wallet } from '@/lib/wallet';
+import { SERVER_ERROR, doBuy, doCheckIn, doClaimFortune, doSaveDecor, loadState } from '@/lib/store';
 import { daysTogether, loadProfile, readProfile, takeFlag, type Profile, type Reading } from '@/lib/profile';
 import { dailyFortune } from '@/lib/fortune';
 import { areaReadings, type AreaKey } from '@/lib/fortune-areas';
 import { josa } from '@/lib/josa';
+import { LoadError } from '@/components/LoadError';
 
 /** 오늘 날짜(한국 시간). 예: 12월 8일 화요일 */
 function todayLabel(now = new Date()) {
@@ -19,6 +21,9 @@ function todayLabel(now = new Date()) {
   return `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${'일월화수목금토'[k.getUTCDay()]}요일`;
 }
 
+
+/** 코인·보석·출석 숫자만 */
+const pickCounts = (w: Wallet) => ({ coins: w.coins, gems: w.gems, streak: w.streak, lastCheckIn: w.lastCheckIn, fortuneDay: w.fortuneDay });
 
 export default function HomePage() {
   const router = useRouter();
@@ -35,33 +40,37 @@ export default function HomePage() {
   // 살까요? 확인창: 사고 나면 then()으로 방에 바로 놓아요
   const [buying, setBuying] = useState<{ item: DecorItem; then?: () => void } | null>(null);
   const [bubble, setBubble] = useState<{ text: string; key: number } | null>(null);
+  // true: 로그인 중이라 서버에 저장
+  const [server, setServer] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     const p = loadProfile();
     if (!p) { router.replace('/'); return; }
     setProfile(p);
     setReading(readProfile(p.input));
-    const d = loadDecor();
-    setDecor(d);
     // 프로필에서 '꾸미기'를 눌러 넘어왔으면 꾸미기 판을 바로 열어요
     if (takeFlag('openDecor')) setSheet('decor');
-
-    // 출석: 처음이면 시작 선물도 같이 (무료 시험판에서 이미 놓은 아이템은 가진 걸로)
-    const first = loadWallet() === null;
-    const w0 = loadWallet() ?? newWallet([d.floor, d.wall, d.furniture, d.rug, d.wallDeco, d.sill, d.floorProp].filter((x): x is string => !!x));
-    const r = checkIn(w0);
-    saveWallet(r.wallet);
-    setWallet(r.wallet);
     const login = takeFlag('toast');
-    const reward = first
-      ? `🎁 시작 선물 🪙${REWARD.start} + 출석 🪙${r.coins}`
-      : r.coins ? `📅 출석 보상 🪙+${r.coins}${r.gems ? ` · ${REWARD.streakDays}일 연속 💎+${r.gems}` : ''}` : '';
-    // 로그인하고 왔으면 그 안내도 같이
-    const msg = [login, reward].filter(Boolean).join(' · ');
-    if (msg) {
-      setToast(msg);
-      setTimeout(() => setToast((t) => (t === msg ? '' : t)), 2600);
-    }
+
+    // 로그인 중이면 서버에서, 아니면 이 기기에서 불러와요. 그다음 출석
+    (async () => {
+      const st = await loadState();
+      setServer(st.server);
+      setDecor(st.decor);
+      setWallet(st.wallet);
+      const r = await doCheckIn(st).catch(() => null);
+      if (r) setWallet(r.wallet);
+      const reward = !r ? '' : st.first
+        ? `🎁 시작 선물 🪙${REWARD.start} + 출석 🪙${r.coins}`
+        : r.coins ? `📅 출석 보상 🪙+${r.coins}${r.gems ? ` · ${REWARD.streakDays}일 연속 💎+${r.gems}` : ''}` : '';
+      // 로그인하고 왔으면 그 안내도 같이
+      const msg = [login, reward].filter(Boolean).join(' · ');
+      if (msg) {
+        setToast(msg);
+        setTimeout(() => setToast((t) => (t === msg ? '' : t)), 2600);
+      }
+    })().catch(() => setLoadFailed(true));
   }, [router]);
 
   // 말풍선은 3초 뒤에 사라져요
@@ -71,6 +80,7 @@ export default function HomePage() {
     return () => clearTimeout(id);
   }, [bubble]);
 
+  if (loadFailed) return <LoadError />;
   if (!profile || !reading || !decor || !wallet) return null;
   const decorOpen = sheet !== null;
   const { saju, type, title } = reading;
@@ -83,20 +93,20 @@ export default function HomePage() {
     setToast(text);
     setTimeout(() => setToast((t) => (t === text ? '' : t)), ms);
   };
-  const changeWallet = (w: Wallet) => { setWallet(w); saveWallet(w); };
-
   const toggleFortune = () => {
     if (!open) {
-      const r = claimFortune(wallet);
-      if (r.coins) { changeWallet(r.wallet); showToast(`🔮 오늘의 운세 보상 🪙+${r.coins}`); }
+      doClaimFortune(wallet, server).then((r) => {
+        if (r.coins) { setWallet((w) => (w ? { ...w, ...pickCounts(r.wallet) } : r.wallet)); showToast(`🔮 오늘의 운세 보상 🪙+${r.coins}`); }
+      }).catch(() => showToast(SERVER_ERROR));
     }
     setOpen(!open);
   };
-  const confirmBuy = () => {
+  const confirmBuy = async () => {
     if (!buying) return;
-    const r = buy(wallet, buying.item);
+    const r = await doBuy(wallet, buying.item, server).catch(() => null);
+    if (!r) { showToast(SERVER_ERROR); return; }
     if (!r.ok) return;
-    changeWallet(r.wallet);
+    setWallet(r.wallet);
     setBuying(null);
     if (buying.then) buying.then();
     else showToast(`${josa(buying.item.name, '을', '를')} 샀어요!`);
@@ -106,7 +116,7 @@ export default function HomePage() {
   const changeDecor = (next: DecorState) => {
     const was = isCharged(decor, lacking);
     setDecor(next);
-    saveDecor(next);
+    doSaveDecor(next, server).catch(() => showToast(SERVER_ERROR));
     if (!was && isCharged(next, lacking)) {
       const { icon, name } = ELEMENT_LABEL[lacking];
       showToast(`${icon}${name} 기운 충전 완료!`);
