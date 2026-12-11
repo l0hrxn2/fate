@@ -11,6 +11,7 @@
 //   ⑦ 지금 흐르는 대운
 //   ⑧ 신살 (귀인·화개, 달마다 도화·역마·귀인)
 //   ⑨ 나이대
+//   ⑩ 태어난 계절 (뜨거운 해가 반가운지)
 // 계산은 모두 기기에서 해요. 같은 사람은 늘 같은 결과가 나와요.
 import {
   branchElement, computeSaju, stemElement,
@@ -76,6 +77,13 @@ function relDelta(rel: BranchRel, pos: PillarPos): number {
 export type StrengthLevel = 'strong' | 'mid' | 'weak';
 export type ElementState = 'missing' | 'normal' | 'excess';
 export type AgeGroup = 'teen' | '20s' | '30s' | '40s' | '50s';
+export type BirthSeason = 'spring' | 'summer' | 'autumn' | 'winter';
+
+/** 태어난 달의 지지로 계절을 정해요. 인묘진 봄, 사오미 여름, 신유술 가을, 해자축 겨울 */
+export function birthSeasonOf(monthBranch: number): BirthSeason {
+  const order: BirthSeason[] = ['spring', 'summer', 'autumn', 'winter'];
+  return order[Math.floor(((monthBranch + 10) % 12) / 3)];
+}
 
 export interface MonthInfo {
   /** 양력 달 1~12 */
@@ -98,6 +106,7 @@ export interface YearAnalysis {
   gender: 'm' | 'f';
   age: number;
   ageGroup: AgeGroup;
+  birthSeason: BirthSeason;
   strength: StrengthLevel;
   ratio: number;
   favor: Record<Element, Favor>;
@@ -242,15 +251,18 @@ export function analyzeYear(input: BirthInput, saju = computeSaju(input), year =
   // 한 해의 흐름
   const relSum = Math.max(-2, Math.min(2, branchRels.reduce((s, r) => s + relDelta(r.rel, r.pos), 0)));
   const stemSum = stemRels.reduce((s, r) => s + (r.rel === 'hap' ? 0.5 : -0.5), 0);
+  // 뜨겁고 메마른 해라 겨울에 태어난 사람에게는 반갑고, 여름에 태어난 사람에게는 버거워요.
+  const birthSeason = birthSeasonOf(saju.month.branch);
+  const season = birthSeason === 'winter' ? 1 : birthSeason === 'summer' ? -1 : 0;
   const flow =
-    0.8 * (favor[stemEl] + favor[branchEl]) + relSum + stemSum + (gwiin ? 1 : 0) + 0.3 * daeunFavor;
+    0.8 * (favor[stemEl] + favor[branchEl]) + relSum + stemSum + (gwiin ? 1 : 0) + 0.3 * daeunFavor + season;
   // 등급 나눔: 여러 사람을 계산해 보고 대략 15% · 30% · 25% · 20% · 10%가 되도록 정했어요.
-  const grade = flow >= 2.9 ? 0 : flow >= -0.1 ? 1 : flow >= -2.1 ? 2 : flow >= -4.1 ? 3 : 4;
+  const grade = flow >= 3.2 ? 0 : flow >= -0.2 ? 1 : flow >= -2.3 ? 2 : flow >= -4.2 ? 3 : 4;
   const score = Math.max(40, Math.min(96, Math.round(70 + flow * 4)));
 
   const age = koreanAge(saju, year);
   return {
-    year, pillar: ys, saju, gender: input.gender, age, ageGroup: ageGroupOf(age),
+    year, pillar: ys, saju, gender: input.gender, age, ageGroup: ageGroupOf(age), birthSeason,
     strength, ratio, favor, stemGod, branchGod: bGod,
     branchRels, fullSamhap, stemRels,
     fireState: elementState(saju, 'fire'), earthState: elementState(saju, 'earth'),

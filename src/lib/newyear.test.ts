@@ -78,17 +78,19 @@ describe('2027 신년운세', () => {
     expect(a.gwiin).toBe(true);
   });
 
-  it('여러 사람의 전체 흐름: 8단락, 빈칸 없음, 약 3,000자', () => {
+  it('여러 사람의 전체 흐름: 7단락, 빈칸 없음, 약 3,000자', () => {
     const lengths: number[] = [];
     for (let k = 0; k < 120; k++) {
       const input = person(1955 + (k * 7) % 55, 1 + (k * 5) % 12, 1 + (k * 13) % 28, k % 4 === 0 ? null : (k * 3) % 24, k % 2 ? 'm' : 'f');
       const f = overallFlow(analyzeYear(input));
-      expect(f.sections).toHaveLength(8);
+      expect(f.sections).toHaveLength(7);
       for (const s of f.sections) {
         expect(s.body.length).toBeGreaterThan(0);
         for (const p of s.body) {
           expect(p.length).toBeGreaterThan(20);
           expect(p).not.toMatch(/undefined|NaN|\$\{/);
+          // 원리 설명(합·충 같은 말)은 쓰지 않아요
+          expect(p).not.toMatch(/정임합|정계충|끌어당기는 사이|부딪히는 사이|손을 잡는 사이/);
         }
       }
       lengths.push(flowLength(f));
