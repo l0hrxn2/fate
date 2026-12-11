@@ -34,7 +34,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오행 캐릭터</title>
+<title>여운</title>
 <meta name="claude:search" content="생년월일과 태어난 시간을 입력하면 사주팔자를 계산해서 열 가지 천간 캐릭터 중 하나와 음양 유형을 알려 주는 사주 캐릭터 사이트예요. 결과 화면에서 낮·밤·노을 하늘과 사주팔자 표, 오행 분포를 보고, 홈에서는 캐릭터의 방과 오늘의 기운을 확인해요. 둥근 캐주얼 게임 그림체의 귀여운 캐릭터가 나오는 운세 앱 형태예요.">
 <style>:root{color-scheme:light}${css}</style>
 </head>

@@ -106,10 +106,10 @@ export default function ResultPage() {
   const total = saju.yangCount + saju.yinCount;
 
   const share = async () => {
-    const text = `나는 ${type.hanja}${type.ko} · ${title}! 내 사주 속 오행 캐릭터를 찾아보세요.`;
+    const text = `나는 ${type.hanja}${type.ko} · ${title}! 여운에서 내 사주 속 캐릭터를 찾아보세요.`;
     try {
       if (!navigator.share) throw new Error('no share');
-      await navigator.share({ title: '오행 캐릭터', text, url: location.origin });
+      await navigator.share({ title: '여운', text, url: location.origin });
     } catch (e) {
       if ((e as Error).name === 'AbortError') return; // 사용자가 공유를 취소했어요
       try {

@@ -18,8 +18,9 @@ export default function Landing() {
       <div style={{ position: 'relative', padding: '72px 24px 0', textAlign: 'center', color: '#fff' }}>
         <p style={{ margin: 0, fontWeight: 700, opacity: 0.9, letterSpacing: 2 }}>甲乙丙丁戊己庚辛壬癸</p>
         <h1 style={{ margin: '12px 0 8px', fontSize: 40, fontWeight: 900, textShadow: '0 3px 0 rgba(43,34,32,0.35)' }}>
-          오행 캐릭터
+          여운
         </h1>
+        <p style={{ margin: '0 0 10px', fontSize: 14, fontWeight: 800, opacity: 0.9, letterSpacing: 1 }}>予運 · 나의 운</p>
         <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, textShadow: '0 2px 0 rgba(43,34,32,0.25)' }}>
           내 사주에 깃든 열 가지 기운 중
           <br />
