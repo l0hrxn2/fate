@@ -62,7 +62,10 @@ export function daysSince(iso: string, now = Date.now()) {
 
 /* ───────── 행운 부적 ───────── */
 
-export const CHARM_COINS = 5;
+/** 부적 하나에 받는 사람에게 생기는 코인 (서버 설정 charm_coins 와 같아요) */
+export const CHARM_COINS = 2;
+/** 부적으로 하루에 얻는 코인 최대 (서버 설정 charm_daily_max 와 같아요) */
+export const CHARM_DAILY_MAX = 10;
 
 /** 받은 부적 카드 제목: 두 명까지는 이름을 다, 셋부터는 '외 N명' */
 export function charmHeadline(names: string[]) {

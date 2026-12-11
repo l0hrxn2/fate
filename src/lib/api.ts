@@ -102,7 +102,7 @@ export interface FriendView extends FriendCard {
 
 /** 받은 행운 부적 (아직 확인 안 한 것) */
 export interface Charm { id: string; name: string; coins: number; at: string }
-export type CharmResult = { ok: true; wallet: ServerWalletFull } | { ok: false; reason: 'gone' | 'done' | 'short' };
+export type CharmResult = { ok: true } | { ok: false; reason: 'gone' | 'done' };
 
 export type UnlockResult = { ok: true; wallet: ServerWalletFull } | { ok: false; currency?: 'gem'; short?: number };
 export type FriendRequestResult = 'sent' | 'accepted' | 'not_found' | 'self' | 'already' | 'limit' | 'their_limit';
@@ -176,7 +176,7 @@ export const api = {
   /** 친구가 공개를 켰을 때만 날짜가 와요 (아니면 null) */
   friendBirth: (friend: string) =>
     rpc<Pick<ServerBirth, 'calendar' | 'year' | 'month' | 'day' | 'leap_month'> | null>('friend_birth', { p_friend: friend }),
-  /** 행운 부적 붙여 주기: 내 코인 5개가 친구에게 가요 (같은 친구에게 하루 한 번) */
+  /** 행운 부적 붙여 주기: 친구에게 코인 2개가 생겨요 (같은 친구에게 하루 한 번, 받는 쪽은 부적 코인 하루 10개까지) */
   sendCharm: (friend: string) => rpc<CharmResult>('send_charm', { p_friend: friend }),
   myCharms: () => rpc<Charm[]>('my_charms'),
   ackCharms: () => rpc<boolean>('ack_charms'),

@@ -52,7 +52,7 @@ export default function FriendPage() {
     router.replace('/friends');
   };
 
-  // 행운 부적 붙여 주기: 내 코인 5개가 친구에게 (같은 친구에게 하루 한 번)
+  // 행운 부적 붙여 주기: 친구에게 코인 2개가 생겨요 (내 코인은 그대로, 같은 친구에게 하루 한 번)
   const sendCharm = async () => {
     if (!f || busy) return;
     setBusy(true);
@@ -64,8 +64,6 @@ export default function FriendPage() {
         say(`🧧 ${f.name}님 방에 행운 부적을 붙여 줬어요`, 2200);
       } else if (r.reason === 'done') {
         setF({ ...f, charmed_today: true });
-      } else if (r.reason === 'short') {
-        say('코인이 부족해요');
       } else {
         setState('gone');
       }
@@ -114,7 +112,15 @@ export default function FriendPage() {
         </h1>
       </header>
 
-      <Room mood={f.mood} color={c.type.color} sitSrc={c.sit} alt={`${f.name}의 ${c.type.hanja} 캐릭터`} decor={f.room} scroll={scroll} />
+      <div style={{ position: 'relative' }}>
+        <Room mood={f.mood} color={c.type.color} sitSrc={c.sit} alt={`${f.name}의 ${c.type.hanja} 캐릭터`} decor={f.room} scroll={scroll} />
+        {/* 행운 부적: 홈의 꾸미기 버튼과 같은 자리·크기. 오늘 붙였으면 사라져요 */}
+        {!f.charmed_today && (
+          <button type="button" className="room-pill" onClick={() => setCharming(true)} aria-label={`${f.name}님 방에 행운 부적 붙여 주기`}>
+            🧧 부적
+          </button>
+        )}
+      </div>
 
       <section style={{ padding: '0 14px', display: 'grid', gap: 12 }}>
         <div className="card" style={{ padding: 16 }}>
@@ -136,9 +142,6 @@ export default function FriendPage() {
           </div>
         </div>
 
-        {!f.charmed_today && (
-          <button type="button" className="btn secondary" onClick={() => setCharming(true)}>🧧 행운 부적 붙여 주기</button>
-        )}
         <button type="button" className="btn" onClick={() => router.push(`/compat?id=${f.id}`)}>💞 연인 궁합 보기</button>
         <button type="button" className="profile-leave" style={{ textAlign: 'center' }} onClick={() => setLeaving(true)}>친구 끊기</button>
       </section>
@@ -150,7 +153,7 @@ export default function FriendPage() {
           <div className="card modal" role="dialog" aria-label="행운 부적 붙여 주기" onClick={(e) => e.stopPropagation()}>
             <div style={{ fontSize: 36 }}>🧧</div>
             <h2 style={{ margin: '6px 0 6px', fontSize: 19 }}>{f.name}님 방에 행운 부적을 붙여 줄까요?</h2>
-            <p className="modal-text">내 🪙{CHARM_COINS}가 같이 가요.</p>
+            <p className="modal-text">{f.name}님에게 🪙{CHARM_COINS}가 생겨요.</p>
             <div className="modal-actions">
               <button type="button" className="btn small secondary" onClick={() => setCharming(false)}>다음에</button>
               <button type="button" className="btn small" disabled={busy} onClick={sendCharm}>붙여 주기</button>

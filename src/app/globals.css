@@ -299,3 +299,9 @@ button.friend-row { cursor: pointer; }
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .charm-list { list-style: none; margin: 10px 0 0; padding: 10px 12px; background: #fff; border-radius: 12px; display: grid; gap: 4px; font-size: 14px; font-weight: 700; }
+/* 방 그림 위 오른쪽 아래 작은 버튼 (홈 꾸미기 버튼과 같은 모양) */
+.room-pill {
+  position: absolute; right: 24px; bottom: 10px; height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 3px solid var(--line); background: var(--surface); color: var(--text); font-weight: 900; font-size: 14px;
+  cursor: pointer; box-shadow: 0 3px 0 var(--line);
+}
