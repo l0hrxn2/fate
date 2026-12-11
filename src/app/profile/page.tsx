@@ -6,6 +6,8 @@ import { Room } from '@/components/Room';
 import { BottomNav, type NavKey } from '@/components/BottomNav';
 import { ELEMENT_LABEL, ITEMS, isCharged, lackingElement, loadDecor, sajuScroll, type DecorState } from '@/lib/decor';
 import { birthLabel, daysTogether, loadProfile, readProfile, setFlag, takeFlag, type Profile, type Reading } from '@/lib/profile';
+import { LoginSheet } from '@/components/LoginSheet';
+import { PROVIDER_LABEL, loginAvailable, signOut, useAccount } from '@/lib/auth';
 import { isOwned, kstDay, loadWallet, newWallet, type Wallet } from '@/lib/wallet';
 
 /** 연속 출석: 어제나 오늘 출석했을 때만 이어지고 있어요 */
@@ -20,6 +22,8 @@ export default function ProfilePage() {
   const [decor, setDecor] = useState<DecorState | null>(null);
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [toast, setToast] = useState('');
+  const [login, setLogin] = useState(false);
+  const account = useAccount();
 
   useEffect(() => {
     const p = loadProfile();
@@ -54,6 +58,11 @@ export default function ProfilePage() {
   };
   const editInfo = () => { setFlag('edit'); router.push('/input'); };
   const openSaju = () => { setFlag('from', 'profile'); router.push('/result'); };
+  const logout = async () => {
+    await signOut();
+    setToast('로그아웃했어요. 이 기기에서는 계속 쓸 수 있어요');
+    setTimeout(() => setToast(''), 2200);
+  };
 
   const info: [string, string][] = [
     ['이름', profile.name ?? ''],
@@ -105,10 +114,28 @@ export default function ProfilePage() {
         </div>
 
         <button type="button" className="btn" onClick={openSaju}>📜 내 사주 보기</button>
+
+        {/* 계정: 로그인 없이도 쓸 수 있어요 */}
+        {loginAvailable() && account.ready && (
+          <div className="card profile-account">
+            {account.session ? (
+              <>
+                <span>{account.provider ? `${PROVIDER_LABEL[account.provider]} 계정으로 로그인했어요` : '로그인했어요'}</span>
+                <button type="button" className="decor-done" style={{ background: 'var(--surface)', color: 'var(--text)' }} onClick={logout}>로그아웃</button>
+              </>
+            ) : (
+              <>
+                <span>로그인하면 기록을 지키고<br />친구도 사귈 수 있어요</span>
+                <button type="button" className="decor-done" onClick={() => setLogin(true)}>로그인</button>
+              </>
+            )}
+          </div>
+        )}
       </section>
 
       <BottomNav active="profile" onSelect={onNav} />
       {toast && <div className="toast">{toast}</div>}
+      {login && <LoginSheet onClose={() => setLogin(false)} />}
     </div>
   );
 }
