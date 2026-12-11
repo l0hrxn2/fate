@@ -93,6 +93,9 @@ describe('2027 신년운세', () => {
           expect(p).not.toMatch(/정임합|정계충|끌어당기는 사이|부딪히는 사이|손을 잡는 사이/);
         }
       }
+      // 한 해의 흐름은 달 숫자 없이 계절로 말해요 (마지막 안내 문장만 빼고)
+      const yearFlow = f.sections[3].body.join(' ').replace("'1월~12월 월별 상세'", '');
+      expect(yearFlow).not.toMatch(/\d+월/);
       lengths.push(flowLength(f));
     }
     lengths.sort((a, b) => a - b);

@@ -10,10 +10,10 @@ import {
   ACTION, AREA, BEFORE_DAEUN, BIRTH_SEASON, CHARACTER_LINE, DAEUN_CHANGE_NEXT, DAEUN_CHANGE_THIS,
   DAEUN_GROUP, DAEUN_HALF_THEME, DAEUN_REL, DAEUN_SYNERGY, DO_GROUP, DO_LOVE, DO_LUCKY, DO_STRENGTH,
   DONT_GROUP, DONT_REL, EARTH_STATE, FIRE_STATE, FIRST_HALF, FULL_SAMHAP, GWIIN_YEAR, HWAGAE_YEAR,
-  LOVE_STAR, LUCKY_ELEMENT, MONTH_NOTE, MONTH_REL_NOTE, MOOD_TEXT, NEW_GROUP, NO_YEAR_SINSAL, OPENING,
+  LOVE_STAR, LUCKY_ELEMENT, MONTH_SEASON, MOOD_TEXT, NEW_GROUP, NO_YEAR_SINSAL, OPENING,
   QUIET_YEAR, REL_TEXT, SAMHAP_TAIL, SECOND_HALF, START_TEXT, STEM_REL_TEXT, STRENGTH_CLOSING, STRENGTH_TEXT,
   SUMMARY_FIRST, SUMMARY_MONTHS, SUMMARY_SECOND, SUMMER_TEXT,
-  YEAR_ENERGY, type Band,
+  SEASON_NOTE, SEASON_REL_NOTE, TRANSITION, YEAR_ENERGY, type Band, type Trend,
 } from './newyear-text';
 
 export interface Section {
@@ -125,60 +125,79 @@ function groupOf(a: YearAnalysis, ms: MonthInfo[], band: Band): Group {
   return GROUP_OF[useStem ? pick.stemGod : pick.branchGod];
 }
 
-/** 달마다 한 문장씩, 중요한 것부터 골라요. (숫자가 작을수록 중요) */
-function monthNotes(a: YearAnalysis): Map<number, { rank: number; text: string }> {
+/** 달마다 한 문장씩, 중요한 것부터 골라요. (숫자가 작을수록 중요) 달은 계절의 말로 불러요. */
+function seasonNotes(a: YearAnalysis): Map<number, { rank: number; text: string }> {
   const notes = new Map<number, { rank: number; text: string }>();
   const put = (m: number, rank: number, text: string) => {
     const cur = notes.get(m);
     if (!cur || rank < cur.rank) notes.set(m, { rank, text });
   };
+  // 한여름(7월)은 단락 첫머리에서 이미 부르니 '이 무렵'으로 받아요.
+  const s = (m: number) => (m === 7 ? '이 무렵' : MONTH_SEASON[m - 1]);
   const sorted = [...a.months].sort((x, y) => y.flow - x.flow || x.month - y.month);
   const [best, second] = sorted;
   const worst = sorted[11];
   const low = sorted[10];
-  put(best.month, 0, MONTH_NOTE.best(best.month));
-  if (worst.flow < 0) put(worst.month, 1, MONTH_NOTE.worst(worst.month));
+  put(best.month, 0, SEASON_NOTE.best(s(best.month)));
+  if (worst.flow < 0) put(worst.month, 1, SEASON_NOTE.worst(s(worst.month)));
   for (const m of a.months) {
-    if (m.gwiin) put(m.month, 2, MONTH_NOTE.gwiin(m.month));
-    if (m.dohwa) put(m.month, 3, MONTH_NOTE.dohwa(m.month));
-    if (m.yeokma) put(m.month, 4, MONTH_NOTE.yeokma(m.month));
+    if (m.gwiin) put(m.month, 2, SEASON_NOTE.gwiin(s(m.month)));
+    if (m.dohwa) put(m.month, 3, SEASON_NOTE.dohwa(s(m.month)));
+    if (m.yeokma) put(m.month, 4, SEASON_NOTE.yeokma(s(m.month)));
   }
-  if (second.flow > 0) put(second.month, 5, MONTH_NOTE.second(second.month));
-  if (low.flow < 0) put(low.month, 6, MONTH_NOTE.low(low.month));
+  if (second.flow > 0) put(second.month, 5, SEASON_NOTE.second(s(second.month)));
+  if (low.flow < 0) put(low.month, 6, SEASON_NOTE.low(s(low.month)));
   for (const m of a.months) {
-    const note = m.rel && (m.rel.pos === 'day' || m.rel.pos === 'month') ? MONTH_REL_NOTE[m.rel.rel] : undefined;
-    if (note && m.rel) put(m.month, 7, note(m.month, AREA[m.rel.pos]));
+    const note = m.rel && (m.rel.pos === 'day' || m.rel.pos === 'month') ? SEASON_REL_NOTE[m.rel.rel] : undefined;
+    if (note && m.rel) put(m.month, 7, note(s(m.month), AREA[m.rel.pos]));
   }
   return notes;
 }
 
+/** 연초(1~2월) · 봄부터 초여름(3~6월) · 한여름(7~8월) · 가을부터 연말(9~12월) */
 const CHUNKS = [[1, 2], [3, 4, 5, 6], [7, 8], [9, 10, 11, 12]];
+const avgFlow = (ms: MonthInfo[]) => ms.reduce((s, m) => s + m.flow, 0) / ms.length;
 
 function section4(a: YearAnalysis): Section {
   const me = a.saju.dayStem;
-  const notes = monthNotes(a);
+  const notes = seasonNotes(a);
+  let prev = 0;
   const body = CHUNKS.map((range, i) => {
     const ms = range.map((m) => a.months[m - 1]);
+    const avg = avgFlow(ms);
+    // 그 시기를 여는 글과, 그 글이 좋은 쪽인지
     let lead: string;
+    let leadGood: boolean;
     if (i === 0 || i === 2) {
       const band = bandOf(ms);
       lead = (i === 0 ? START_TEXT : SUMMER_TEXT)[groupOf(a, ms, band)][band];
+      leadGood = band !== 'bad';
     } else if (i === 1) {
-      lead = FIRST_HALF[me][good(a.favor[stemElement(a.pillar.stem)]) ? 0 : 1].replace(/^상반기에는 /, '봄부터 초여름까지는 ');
+      leadGood = good(a.favor[stemElement(a.pillar.stem)]);
+      lead = FIRST_HALF[me][leadGood ? 0 : 1].replace(/^상반기에는 /, '봄부터 초여름까지는 ');
     } else {
-      lead = SECOND_HALF[me][good(a.favor[branchElement(a.pillar.branch)]) ? 0 : 1]
+      leadGood = good(a.favor[branchElement(a.pillar.branch)]);
+      lead = SECOND_HALF[me][leadGood ? 0 : 1]
         .replace('하반기에는 뒷글자 미(未)의 흙 기운이 커', '가을부터 연말까지는 흙의 기운이 짙어');
     }
+    const parts: string[] = [];
+    if (i > 0) {
+      const d = avg - prev;
+      const trend: Trend = d >= 0.8 ? (leadGood ? 'up' : 'upSoft') : d <= -0.8 ? (leadGood ? 'downSoft' : 'down') : 'same';
+      parts.push(TRANSITION[i - 1][trend]);
+    }
+    prev = avg;
+    parts.push(lead);
     const picked = range
       .flatMap((m) => {
         const n = notes.get(m);
         return n ? [{ m, ...n }] : [];
       })
       .sort((x, y) => x.rank - y.rank)
-      .slice(0, 3)
+      .slice(0, 2)
       .sort((x, y) => x.m - y.m)
       .map((n) => n.text);
-    return [lead, ...picked].join(' ');
+    return [...parts, ...picked].join(' ');
   });
   body[body.length - 1] += " 달마다의 자세한 흐름은 '1월~12월 월별 상세'에서 볼 수 있어요.";
   return { title: '한 해의 흐름', body };
