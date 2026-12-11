@@ -59,3 +59,22 @@ export function daysSince(iso: string, now = Date.now()) {
   const kst = (t: number) => Math.floor((t + 9 * 3600e3) / 86400e3);
   return kst(now) - kst(Date.parse(iso)) + 1;
 }
+
+/* ───────── 행운 부적 ───────── */
+
+export const CHARM_COINS = 5;
+
+/** 받은 부적 카드 제목: 두 명까지는 이름을 다, 셋부터는 '외 N명' */
+export function charmHeadline(names: string[]) {
+  const shown = names.slice(0, 2).map((n) => `${n}님`).join(', ');
+  const rest = names.length - 2;
+  return { shown, rest: rest > 0 ? rest : 0 };
+}
+
+/** 오전 9:12 */
+export function charmTime(iso: string) {
+  const d = new Date(iso);
+  const h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${m}`;
+}

@@ -9,6 +9,8 @@ import { BottomNav, type NavKey } from '@/components/BottomNav';
 import { ELEMENT_LABEL, isCharged, lackingElement, sajuScroll, type DecorItem, type DecorState } from '@/lib/decor';
 import { REWARD, type Wallet } from '@/lib/wallet';
 import { SERVER_ERROR, doBuy, doCheckIn, doClaimFortune, doSaveDecor, loadState } from '@/lib/store';
+import { api, type Charm } from '@/lib/api';
+import { CharmCard } from '@/components/CharmCard';
 import { daysTogether, loadProfile, readProfile, takeFlag, type Profile, type Reading } from '@/lib/profile';
 import { dailyFortune } from '@/lib/fortune';
 import { areaReadings, type AreaKey } from '@/lib/fortune-areas';
@@ -43,6 +45,8 @@ export default function HomePage() {
   // true: 로그인 중이라 서버에 저장
   const [server, setServer] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  // 친구들이 붙여 주고 간 행운 부적 (로그인 중일 때만)
+  const [charms, setCharms] = useState<Charm[]>([]);
 
   useEffect(() => {
     const p = loadProfile();
@@ -59,6 +63,7 @@ export default function HomePage() {
       setServer(st.server);
       setDecor(st.decor);
       setWallet(st.wallet);
+      if (st.server) api.myCharms().then(setCharms).catch(() => {});
       const r = await doCheckIn(st).catch(() => null);
       if (r) setWallet(r.wallet);
       const reward = !r ? '' : st.first
@@ -156,6 +161,10 @@ export default function HomePage() {
           </button>
         )}
       </div>
+
+      {charms.length > 0 && !decorOpen && (
+        <CharmCard charms={charms} onThanks={() => { setCharms([]); api.ackCharms().catch(() => {}); }} />
+      )}
 
       {/* 오늘의 기운 */}
       <section style={{ padding: '16px 14px 0' }}>

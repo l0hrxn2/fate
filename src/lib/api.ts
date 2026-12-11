@@ -96,7 +96,13 @@ export interface FriendView extends FriendCard {
   room: DecorState;
   /** 친구가 공개했을 때만 날짜 */
   birth: Pick<ServerBirth, 'calendar' | 'year' | 'month' | 'day' | 'leap_month'> | null;
+  /** 오늘 이미 행운 부적을 붙여 줬어요 */
+  charmed_today: boolean;
 }
+
+/** 받은 행운 부적 (아직 확인 안 한 것) */
+export interface Charm { id: string; name: string; coins: number; at: string }
+export type CharmResult = { ok: true; wallet: ServerWalletFull } | { ok: false; reason: 'gone' | 'done' | 'short' };
 
 export type UnlockResult = { ok: true; wallet: ServerWalletFull } | { ok: false; currency?: 'gem'; short?: number };
 export type FriendRequestResult = 'sent' | 'accepted' | 'not_found' | 'self' | 'already' | 'limit' | 'their_limit';
@@ -170,6 +176,10 @@ export const api = {
   /** 친구가 공개를 켰을 때만 날짜가 와요 (아니면 null) */
   friendBirth: (friend: string) =>
     rpc<Pick<ServerBirth, 'calendar' | 'year' | 'month' | 'day' | 'leap_month'> | null>('friend_birth', { p_friend: friend }),
+  /** 행운 부적 붙여 주기: 내 코인 5개가 친구에게 가요 (같은 친구에게 하루 한 번) */
+  sendCharm: (friend: string) => rpc<CharmResult>('send_charm', { p_friend: friend }),
+  myCharms: () => rpc<Charm[]>('my_charms'),
+  ackCharms: () => rpc<boolean>('ack_charms'),
   /** 연인 궁합: 사이트 서버가 계산해요. open=true 면 안 열었을 때 보석으로 열어요 */
   compat: async (friend: string, open: boolean): Promise<CompatResponse> => {
     const c = db();

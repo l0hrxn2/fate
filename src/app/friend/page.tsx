@@ -6,7 +6,7 @@ import { Room } from '@/components/Room';
 import { BottomNav, type NavKey } from '@/components/BottomNav';
 import { api, db, type FriendView } from '@/lib/api';
 import { ELEMENT_LABEL } from '@/lib/decor';
-import { daysSince, friendCharacter } from '@/lib/friends';
+import { CHARM_COINS, daysSince, friendCharacter } from '@/lib/friends';
 import { josa } from '@/lib/josa';
 import { ELEMENTS, pillarName } from '@/lib/saju';
 import { SERVER_ERROR } from '@/lib/store';
@@ -19,6 +19,8 @@ export default function FriendPage() {
   const [f, setF] = useState<FriendView | null>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'gone' | 'error'>('loading');
   const [leaving, setLeaving] = useState(false);
+  const [charming, setCharming] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -48,6 +50,30 @@ export default function FriendPage() {
       return;
     }
     router.replace('/friends');
+  };
+
+  // 행운 부적 붙여 주기: 내 코인 5개가 친구에게 (같은 친구에게 하루 한 번)
+  const sendCharm = async () => {
+    if (!f || busy) return;
+    setBusy(true);
+    try {
+      const r = await api.sendCharm(f.id);
+      setCharming(false);
+      if (r.ok) {
+        setF({ ...f, charmed_today: true });
+        say(`🧧 ${f.name}님 방에 행운 부적을 붙여 줬어요`, 2200);
+      } else if (r.reason === 'done') {
+        setF({ ...f, charmed_today: true });
+      } else if (r.reason === 'short') {
+        say('코인이 부족해요');
+      } else {
+        setState('gone');
+      }
+    } catch {
+      say(SERVER_ERROR);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const back = (
@@ -110,12 +136,28 @@ export default function FriendPage() {
           </div>
         </div>
 
+        {!f.charmed_today && (
+          <button type="button" className="btn secondary" onClick={() => setCharming(true)}>🧧 행운 부적 붙여 주기</button>
+        )}
         <button type="button" className="btn" onClick={() => router.push(`/compat?id=${f.id}`)}>💞 연인 궁합 보기</button>
         <button type="button" className="profile-leave" style={{ textAlign: 'center' }} onClick={() => setLeaving(true)}>친구 끊기</button>
       </section>
 
       <BottomNav active="friends" onSelect={onNav} />
       {toast && <div className="toast">{toast}</div>}
+      {charming && (
+        <div className="modal-backdrop" onClick={() => setCharming(false)}>
+          <div className="card modal" role="dialog" aria-label="행운 부적 붙여 주기" onClick={(e) => e.stopPropagation()}>
+            <div style={{ fontSize: 36 }}>🧧</div>
+            <h2 style={{ margin: '6px 0 6px', fontSize: 19 }}>{f.name}님 방에 행운 부적을 붙여 줄까요?</h2>
+            <p className="modal-text">내 🪙{CHARM_COINS}가 같이 가요.</p>
+            <div className="modal-actions">
+              <button type="button" className="btn small secondary" onClick={() => setCharming(false)}>다음에</button>
+              <button type="button" className="btn small" disabled={busy} onClick={sendCharm}>붙여 주기</button>
+            </div>
+          </div>
+        </div>
+      )}
       {leaving && (
         <div className="modal-backdrop" onClick={() => setLeaving(false)}>
           <div className="card modal" role="dialog" aria-label="친구 끊기" onClick={(e) => e.stopPropagation()}>
