@@ -5,6 +5,7 @@ import { computeDaeun, daeunInYear } from './daeun';
 import { analyzeYear, branchRel, monthPillars, stemRel } from './newyear';
 import { flowLength, monthList, overallFlow } from './newyear-overall';
 import { fieldLength, fieldReadings } from './newyear-fields';
+import { monthLength, monthlyReadings } from './newyear-monthly';
 
 const person = (year: number, month: number, day: number, hour: number | null, gender: 'm' | 'f'): BirthInput => ({
   calendar: 'solar', year, month, day, hour, minute: hour === null ? null : 0, gender,
@@ -141,5 +142,40 @@ describe('2027 분야별 운세', () => {
   it('같은 사람은 늘 같은 결과', () => {
     const p = person(1990, 5, 20, 10, 'f');
     expect(JSON.stringify(fieldReadings(analyzeYear(p)))).toBe(JSON.stringify(fieldReadings(analyzeYear(p))));
+  });
+});
+
+describe('2027 월별 상세', () => {
+  it('여러 사람: 12달, 빈칸·원리 설명 없음, 달마다 250자 안팎, 전체 흐름과 같은 최고·최저 달', () => {
+    const marks = { good: 0, mid: 0, bad: 0 };
+    for (let k = 0; k < 150; k++) {
+      const input = person(1955 + (k * 7) % 55, 1 + (k * 5) % 12, 1 + (k * 13) % 28, k % 4 === 0 ? null : (k * 3) % 24, k % 2 ? 'm' : 'f');
+      const a = analyzeYear(input);
+      const rs = monthlyReadings(a);
+      expect(rs.map((r) => r.month)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+      for (const r of rs) {
+        marks[r.band]++;
+        expect(['좋음', '보통', '조심']).toContain(r.mark);
+        expect(r.keywords).toHaveLength(2);
+        expect(r.keywords[0]).not.toBe(r.keywords[1]);
+        for (const s of [r.headline, r.body, r.todo, r.avoid]) {
+          expect(s).not.toMatch(/undefined|NaN|\$\{|정임합|정계충|  /);
+        }
+        expect(monthLength(r)).toBeGreaterThan(180);
+        expect(monthLength(r)).toBeLessThan(360);
+      }
+      // 전체 흐름 1단락이 말한 '가장 빛나는 달'은 조심이 아니고, '가장 조심할 달'은 조심이에요.
+      const sorted = [...a.months].sort((x, y) => y.flow - x.flow || x.month - y.month);
+      expect(rs[sorted[0].month - 1].band).not.toBe('bad');
+      if (sorted[11].flow < 0) expect(rs[sorted[11].month - 1].band).toBe('bad');
+      // 할 일은 한 사람 안에서 겹치지 않아요
+      expect(new Set(rs.map((r) => r.todo)).size).toBe(12);
+    }
+    for (const n of Object.values(marks)) expect(n / 1800).toBeGreaterThan(0.2);
+  });
+
+  it('같은 사람은 늘 같은 결과', () => {
+    const p = person(1990, 5, 20, 10, 'f');
+    expect(JSON.stringify(monthlyReadings(analyzeYear(p)))).toBe(JSON.stringify(monthlyReadings(analyzeYear(p))));
   });
 });
