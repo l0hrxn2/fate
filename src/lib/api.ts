@@ -5,6 +5,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DecorState } from './decor';
 import { computeSaju, type BirthInput, type Element } from './saju';
 import type { CouponKind, Currency } from './wallet';
+import type { CompatResponse } from '@/app/api/compat/route';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -169,4 +170,19 @@ export const api = {
   /** 친구가 공개를 켰을 때만 날짜가 와요 (아니면 null) */
   friendBirth: (friend: string) =>
     rpc<Pick<ServerBirth, 'calendar' | 'year' | 'month' | 'day' | 'leap_month'> | null>('friend_birth', { p_friend: friend }),
+  /** 연인 궁합: 사이트 서버가 계산해요. open=true 면 안 열었을 때 보석으로 열어요 */
+  compat: async (friend: string, open: boolean): Promise<CompatResponse> => {
+    const c = db();
+    if (!c) throw new Error('서버가 연결되지 않았어요');
+    const { data } = await c.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new Error('로그인이 필요해요');
+    const res = await fetch('/api/compat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: JSON.stringify({ friend, open }),
+    });
+    if (!res.ok) throw new Error(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? '궁합을 불러오지 못했어요');
+    return res.json();
+  },
 };

@@ -164,7 +164,7 @@ export default function ProfilePage() {
                       <span>
                         <b>친구에게 생년월일 보여 주기</b>
                         <br />
-                        <small>날짜만 보여요. 태어난 시각은 안 보여요</small>
+                        <small>날짜만 보여요. 태어난 시각은 안 보여요.<br />공개하지 않아도 친구는 나와의 궁합을 볼 수 있어요. 생년월일·시각은 계산에만 쓰이고 보이지 않아요</small>
                       </span>
                       <input type="checkbox" role="switch" checked={birthPublic} onChange={toggleBirth} />
                     </label>

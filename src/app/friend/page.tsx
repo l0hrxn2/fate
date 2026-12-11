@@ -110,7 +110,7 @@ export default function FriendPage() {
           </div>
         </div>
 
-        <button type="button" className="btn" onClick={() => say('궁합은 준비 중이에요')}>💞 궁합 보기</button>
+        <button type="button" className="btn" onClick={() => router.push(`/compat?id=${f.id}`)}>💞 연인 궁합 보기</button>
         <button type="button" className="profile-leave" style={{ textAlign: 'center' }} onClick={() => setLeaving(true)}>친구 끊기</button>
       </section>
 
