@@ -2,16 +2,17 @@
 
 import type { CSSProperties } from 'react';
 
-export type NavKey = 'home' | 'dress' | 'friends' | 'profile';
+export type NavKey = 'home' | 'reading' | 'dress' | 'friends' | 'profile';
 
 const NAV: { key: NavKey; label: string; icon: string }[] = [
   { key: 'home', label: '홈', icon: '🏠' },
+  { key: 'reading', label: '사주풀이', icon: '🔮' },
   { key: 'dress', label: '꾸미기', icon: '👕' },
   { key: 'friends', label: '친구', icon: '🤝' },
   { key: 'profile', label: '프로필', icon: '👤' },
 ];
 
-/** 홈과 프로필이 같이 쓰는 아래 메뉴 */
+/** 홈·사주풀이·프로필이 같이 쓰는 아래 메뉴 */
 export function BottomNav({ active, onSelect }: { active: NavKey; onSelect: (key: NavKey) => void }) {
   return (
     <nav style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 440, background: 'var(--surface)', borderTop: '3px solid var(--line)', display: 'grid', gridTemplateColumns: `repeat(${NAV.length}, 1fr)`, padding: '8px 4px 14px', zIndex: 30 }}>

@@ -119,6 +119,7 @@ export default function HomePage() {
     if (key === 'home') setSheet(null);
     else if (key === 'dress') openDecor();
     else if (key === 'profile') router.push('/profile');
+    else if (key === 'reading') router.push('/reading');
     else soon('친구');
   };
 
@@ -206,6 +207,15 @@ export default function HomePage() {
             </div>
           )}
         </div>
+        <button type="button" className="card" onClick={() => router.push('/reading')}
+          style={{ width: '100%', marginTop: 12, display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left', padding: '12px 14px' }}>
+          <span style={{ fontSize: 22 }}>🗓️</span>
+          <span style={{ flex: 1 }}>
+            <b style={{ display: 'block' }}>이달의 운세</b>
+            <span style={{ fontSize: 13, color: 'var(--text-soft)' }}>{new Date(Date.now() + 9 * 3600e3).getUTCMonth() + 1}월 한 달은 어떨까?</span>
+          </span>
+          <span style={{ fontWeight: 800 }}>보기 ›</span>
+        </button>
         <p style={{ margin: '12px 4px 0', fontSize: 13, color: 'var(--text-soft)' }}>
           나의 유형: <b style={{ color: 'var(--text)' }}>{title}</b>
         </p>

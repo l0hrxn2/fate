@@ -51,6 +51,7 @@ export default function ProfilePage() {
     if (key === 'home') router.push('/home');
     else if (key === 'dress') { setFlag('openDecor'); router.push('/home'); }
     else if (key === 'friends') soon('친구');
+    else if (key === 'reading') router.push('/reading');
   };
   const editInfo = () => { setFlag('edit'); router.push('/input'); };
   const openSaju = () => { setFlag('from', 'profile'); router.push('/result'); };

@@ -35,7 +35,33 @@ export const GEM_PACKS: Pack[] = [
   { amount: 100, bonus: 20, won: 9900 },
 ];
 
+/** 2027 신년운세 잠금 가격 (보석) */
+export const NY_PRICE = { overall: 50, field: 30, monthly: 50 };
+
+/** 처음 시작할 때 주는 쿠폰: 분야별 2장, 전체 흐름 1장 */
+export const START_COUPONS: CouponKind[] = ['field', 'field', 'overall'];
+
 /* ───────── */
+
+/** 쿠폰 종류: field = 분야별 운세 하나, overall = 올해 전체 흐름 */
+export type CouponKind = 'field' | 'overall';
+export interface Coupon {
+  id: string;
+  kind: CouponKind;
+  /** 쓴 곳 (잠금 이름). 안 썼으면 null */
+  usedFor: string | null;
+}
+
+/** 신년운세에서 잠긴 것들의 이름 */
+export type NyKey = 'ny2027.overall' | 'ny2027.monthly' | `ny2027.field.${string}`;
+export const nyFieldKey = (field: string): NyKey => `ny2027.field.${field}`;
+/** 이 잠금에 쓸 수 있는 쿠폰 종류 (월별 상세는 쿠폰 없음) */
+export const couponKindFor = (key: NyKey): CouponKind | null =>
+  key === 'ny2027.overall' ? 'overall' : key.startsWith('ny2027.field.') ? 'field' : null;
+export const nyPrice = (key: NyKey) =>
+  key === 'ny2027.overall' ? NY_PRICE.overall : key === 'ny2027.monthly' ? NY_PRICE.monthly : NY_PRICE.field;
+
+const startCoupons = (): Coupon[] => START_COUPONS.map((kind, i) => ({ id: `start-${i + 1}`, kind, usedFor: null }));
 
 export type Currency = 'coin' | 'gem';
 export const CURRENCY_ICON: Record<Currency, string> = { coin: '🪙', gem: '💎' };
@@ -51,6 +77,10 @@ export interface Wallet {
   streak: number;
   /** 운세 보상을 받은 날 */
   fortuneDay: string | null;
+  /** 가진 쿠폰 (쓴 것도 남겨 둬요) */
+  coupons: Coupon[];
+  /** 연 신년운세 항목 */
+  unlocked: string[];
 }
 
 /** 한국 날짜 YYYY-MM-DD */
@@ -58,7 +88,10 @@ export const kstDay = (now: Date | number) => new Date(+now + 9 * 3600e3).toISOS
 
 /** 새 지갑. 이미 방에 놓여 있던 아이템은 가진 걸로 쳐요(무료 시험판에서 놓은 것). */
 export function newWallet(placed: string[] = []): Wallet {
-  return { coins: REWARD.start, gems: 0, owned: [...new Set(placed)], lastCheckIn: null, streak: 0, fortuneDay: null };
+  return {
+    coins: REWARD.start, gems: 0, owned: [...new Set(placed)], lastCheckIn: null, streak: 0, fortuneDay: null,
+    coupons: startCoupons(), unlocked: [],
+  };
 }
 
 export function price(item: DecorItem): { currency: Currency; amount: number } | null {
@@ -106,6 +139,35 @@ export function buy(w: Wallet, item: DecorItem): BuyResult {
   };
 }
 
+/* ───────── 신년운세 잠금 ───────── */
+
+export const isUnlocked = (w: Wallet, key: NyKey) => w.unlocked.includes(key);
+/** 이 잠금에 쓸 수 있는 남은 쿠폰 */
+export function freeCoupon(w: Wallet, key: NyKey): Coupon | null {
+  const kind = couponKindFor(key);
+  return (kind && w.coupons.find((c) => c.kind === kind && !c.usedFor)) || null;
+}
+
+/** 보석으로 열기 */
+export function unlockWithGems(w: Wallet, key: NyKey): BuyResult {
+  if (isUnlocked(w, key)) return { ok: true, wallet: w };
+  const cost = nyPrice(key);
+  if (w.gems < cost) return { ok: false, currency: 'gem', short: cost - w.gems };
+  return { ok: true, wallet: { ...w, gems: w.gems - cost, unlocked: [...w.unlocked, key] } };
+}
+
+/** 쿠폰으로 열기. 쓸 쿠폰이 없으면 null */
+export function unlockWithCoupon(w: Wallet, key: NyKey): Wallet | null {
+  if (isUnlocked(w, key)) return w;
+  const c = freeCoupon(w, key);
+  if (!c) return null;
+  return {
+    ...w,
+    coupons: w.coupons.map((x) => (x.id === c.id ? { ...x, usedFor: key } : x)),
+    unlocked: [...w.unlocked, key],
+  };
+}
+
 /* ───────── 저장 ───────── */
 
 const KEY = 'fate.wallet.v1';
@@ -124,6 +186,16 @@ export function sanitizeWallet(raw: unknown): Wallet | null {
     lastCheckIn: day(r.lastCheckIn),
     streak: Math.min(num(r.streak, 0), REWARD.streakDays),
     fortuneDay: day(r.fortuneDay),
+    // 쿠폰이 생기기 전에 시작한 사람도 처음 선물을 받아요
+    coupons: Array.isArray(r.coupons)
+      ? r.coupons.flatMap((c): Coupon[] => {
+          if (!c || typeof c !== 'object') return [];
+          const x = c as Record<string, unknown>;
+          if (typeof x.id !== 'string' || (x.kind !== 'field' && x.kind !== 'overall')) return [];
+          return [{ id: x.id, kind: x.kind, usedFor: typeof x.usedFor === 'string' ? x.usedFor : null }];
+        })
+      : startCoupons(),
+    unlocked: Array.isArray(r.unlocked) ? r.unlocked.filter((x): x is string => typeof x === 'string') : [],
   };
 }
 
