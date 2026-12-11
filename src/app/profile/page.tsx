@@ -49,7 +49,6 @@ export default function ProfilePage() {
   };
   const onNav = (key: NavKey) => {
     if (key === 'home') router.push('/home');
-    else if (key === 'dress') { setFlag('openDecor'); router.push('/home'); }
     else if (key === 'friends') soon('친구');
     else if (key === 'reading') router.push('/reading');
   };

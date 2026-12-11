@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { BottomNav, type NavKey } from '@/components/BottomNav';
-import { loadProfile, readProfile, setFlag, type Profile, type Reading } from '@/lib/profile';
+import { loadProfile, readProfile, type Profile, type Reading } from '@/lib/profile';
 import {
   NY_PRICE, couponKindFor, freeCoupon, isUnlocked, loadWallet, newWallet, nyFieldKey, nyPrice, saveWallet,
   unlockWithCoupon, unlockWithGems, type Coupon, type NyKey, type Wallet,
@@ -131,7 +131,6 @@ export default function ReadingPage() {
   const changeWallet = (w: Wallet) => { setWallet(w); saveWallet(w); };
   const onNav = (key: NavKey) => {
     if (key === 'home') router.push('/home');
-    else if (key === 'dress') { setFlag('openDecor'); router.push('/home'); }
     else if (key === 'profile') router.push('/profile');
     else if (key === 'friends') showToast('친구는 준비 중이에요');
   };

@@ -2,12 +2,11 @@
 
 import type { CSSProperties } from 'react';
 
-export type NavKey = 'home' | 'reading' | 'dress' | 'friends' | 'profile';
+export type NavKey = 'home' | 'reading' | 'friends' | 'profile';
 
 const NAV: { key: NavKey; label: string; icon: string }[] = [
   { key: 'home', label: '홈', icon: '🏠' },
   { key: 'reading', label: '사주풀이', icon: '🔮' },
-  { key: 'dress', label: '꾸미기', icon: '👕' },
   { key: 'friends', label: '친구', icon: '🤝' },
   { key: 'profile', label: '프로필', icon: '👤' },
 ];

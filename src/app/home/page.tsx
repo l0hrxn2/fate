@@ -117,7 +117,6 @@ export default function HomePage() {
   };
   const onNav = (key: NavKey) => {
     if (key === 'home') setSheet(null);
-    else if (key === 'dress') openDecor();
     else if (key === 'profile') router.push('/profile');
     else if (key === 'reading') router.push('/reading');
     else soon('친구');
@@ -135,8 +134,16 @@ export default function HomePage() {
       </header>
 
       {/* 방 */}
-      <Room mood={saju.mood} color={type.color} sitSrc={`characters/sit/${type.file}-${profile.input.gender}.webp`} alt={`${type.hanja} 캐릭터`}
-        decor={decor} scroll={scroll} bubble={bubble} />
+      <div style={{ position: 'relative' }}>
+        <Room mood={saju.mood} color={type.color} sitSrc={`characters/sit/${type.file}-${profile.input.gender}.webp`} alt={`${type.hanja} 캐릭터`}
+          decor={decor} scroll={scroll} bubble={bubble} />
+        {!decorOpen && (
+          <button type="button" onClick={() => openDecor()} aria-label="방 꾸미기"
+            style={{ position: 'absolute', right: 24, bottom: 10, height: 40, padding: '0 14px', borderRadius: 999, border: '3px solid var(--line)', background: 'var(--surface)', color: 'var(--text)', fontWeight: 900, fontSize: 14, cursor: 'pointer', boxShadow: '0 3px 0 var(--line)' }}>
+            🎨 꾸미기
+          </button>
+        )}
+      </div>
 
       {/* 오늘의 기운 */}
       <section style={{ padding: '16px 14px 0' }}>
@@ -222,7 +229,7 @@ export default function HomePage() {
       </section>
 
       {/* 아래 메뉴 */}
-      <BottomNav active={sheet === 'decor' ? 'dress' : 'home'} onSelect={onNav} />
+      <BottomNav active="home" onSelect={onNav} />
       {sheet === 'decor' && (
         <DecorSheet decor={decor} onChange={changeDecor} onClose={() => setSheet(null)} lacking={lacking} color={type.color} scroll={scroll}
           wallet={wallet} onLocked={(item, place) => setBuying({ item, then: place })}

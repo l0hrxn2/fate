@@ -83,7 +83,14 @@ export function DecorSheet({ decor, onChange, onClose, lacking, color, scroll, w
   return (
     <div className="decor-sheet" role="dialog" aria-label="방 꾸미기">
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '14px 16px 4px' }}>
-        <b style={{ fontSize: 17, marginRight: 'auto' }}>{view === 'items' ? '방 꾸미기' : '충전'}</b>
+        {view === 'items' ? (
+          <b style={{ fontSize: 17, marginRight: 'auto' }}>방 꾸미기</b>
+        ) : (
+          <button type="button" onClick={() => onView('items')} aria-label="꾸미기로 돌아가기"
+            style={{ marginRight: 'auto', background: 'none', border: 0, padding: '4px 2px', fontSize: 17, fontWeight: 900, color: 'var(--text)', cursor: 'pointer' }}>
+            ← 꾸미기
+          </button>
+        )}
         <button type="button" className="wallet-pill" aria-label={`코인 ${wallet.coins}개, 충전하기`} onClick={() => onView('coin')}>
           🪙 {num(wallet.coins)} <b>+</b>
         </button>
@@ -122,7 +129,6 @@ export function DecorSheet({ decor, onChange, onClose, lacking, color, scroll, w
           <p className="decor-hint" style={{ marginTop: 10 }}>
             📅 연속 출석 <b>{wallet.streak}/{REWARD.streakDays}일</b> · {REWARD.streakDays}일 채우면 💎{REWARD.streakGems}를 받아요
           </p>
-          <button type="button" className="shop-charge back" style={{ marginTop: 12 }} onClick={() => onView('items')}>← 꾸미기로</button>
         </div>
       ) : (
       <>
