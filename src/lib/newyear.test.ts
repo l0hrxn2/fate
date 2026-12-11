@@ -4,6 +4,7 @@ import { computeSaju, pillarName, type BirthInput } from './saju';
 import { computeDaeun, daeunInYear } from './daeun';
 import { analyzeYear, branchRel, monthPillars, stemRel } from './newyear';
 import { flowLength, monthList, overallFlow } from './newyear-overall';
+import { fieldLength, fieldReadings } from './newyear-fields';
 
 const person = (year: number, month: number, day: number, hour: number | null, gender: 'm' | 'f'): BirthInput => ({
   calendar: 'solar', year, month, day, hour, minute: hour === null ? null : 0, gender,
@@ -112,5 +113,33 @@ describe('2027 신년운세', () => {
   it('달 이름 잇기', () => {
     expect(monthList([1, 7])).toBe('1월과 7월');
     expect(monthList([3, 7, 11])).toBe('3월, 7월, 11월');
+  });
+});
+
+describe('2027 분야별 운세', () => {
+  it('여러 사람: 다섯 분야, 질문마다 답, 빈칸·달 숫자·원리 설명 없음, 별점이 고르게', () => {
+    const stars: Record<string, number[]> = {};
+    for (let k = 0; k < 150; k++) {
+      const input = person(1955 + (k * 7) % 55, 1 + (k * 5) % 12, 1 + (k * 13) % 28, k % 4 === 0 ? null : (k * 3) % 24, k % 2 ? 'm' : 'f');
+      const fs = fieldReadings(analyzeYear(input));
+      expect(fs.map((f) => f.key)).toEqual(['love', 'work', 'study', 'money', 'health']);
+      for (const f of fs) {
+        (stars[f.key] ??= [0, 0, 0, 0, 0])[f.stars - 1]++;
+        expect(f.keywords).toHaveLength(3);
+        expect(f.qa.length).toBeGreaterThanOrEqual(5);
+        for (const x of f.qa) {
+          expect(x.a.length).toBeGreaterThan(30);
+          expect(x.a).not.toMatch(/undefined|NaN|\$\{|\d+월|정임합|정계충|  /);
+        }
+        expect(fieldLength(f)).toBeGreaterThan(450);
+      }
+    }
+    // 어느 분야도 한 별점에 절반 넘게 몰리지 않아요
+    for (const k of Object.keys(stars)) expect(Math.max(...stars[k])).toBeLessThan(75);
+  });
+
+  it('같은 사람은 늘 같은 결과', () => {
+    const p = person(1990, 5, 20, 10, 'f');
+    expect(JSON.stringify(fieldReadings(analyzeYear(p)))).toBe(JSON.stringify(fieldReadings(analyzeYear(p))));
   });
 });
