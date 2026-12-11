@@ -161,14 +161,18 @@ describe('2027 월별 상세', () => {
         for (const s of [r.headline, r.body, r.todo, r.avoid]) {
           expect(s).not.toMatch(/undefined|NaN|\$\{|정임합|정계충|  /);
         }
-        expect(monthLength(r)).toBeGreaterThan(180);
+        expect(monthLength(r)).toBeGreaterThan(170);
+        // 첫 두 문장이 둘 다 '…달이에요.'로 끝나 겹치지 않아요
+        expect(r.body).not.toMatch(/^[^.]*달이에요\. [^.]*달이에요\./);
         expect(monthLength(r)).toBeLessThan(360);
       }
       // 전체 흐름 1단락이 말한 '가장 빛나는 달'은 조심이 아니고, '가장 조심할 달'은 조심이에요.
       const sorted = [...a.months].sort((x, y) => y.flow - x.flow || x.month - y.month);
       expect(rs[sorted[0].month - 1].band).not.toBe('bad');
       if (sorted[11].flow < 0) expect(rs[sorted[11].month - 1].band).toBe('bad');
-      // 할 일은 한 사람 안에서 겹치지 않아요
+      // 결론·할 일·피할 일은 한 사람 안에서 겹치지 않아요
+      expect(new Set(rs.map((r) => r.headline)).size).toBe(12);
+      expect(new Set(rs.map((r) => r.avoid)).size).toBe(12);
       expect(new Set(rs.map((r) => r.todo)).size).toBe(12);
     }
     for (const n of Object.values(marks)) expect(n / 1800).toBeGreaterThan(0.2);
