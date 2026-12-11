@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import { Solar } from 'lunar-javascript';
+import { computeSaju, pillarName, type BirthInput } from './saju';
+import { computeDaeun, daeunInYear } from './daeun';
+import { analyzeYear, branchRel, monthPillars, stemRel } from './newyear';
+import { flowLength, monthList, overallFlow } from './newyear-overall';
+
+const person = (year: number, month: number, day: number, hour: number | null, gender: 'm' | 'f'): BirthInput => ({
+  calendar: 'solar', year, month, day, hour, minute: hour === null ? null : 0, gender,
+});
+
+describe('글자 사이의 관계', () => {
+  it('올해의 미(未)와 지지', () => {
+    expect(branchRel(1, 7)).toBe('chung'); // 丑未
+    expect(branchRel(6, 7)).toBe('hap'); // 午未
+    expect(branchRel(11, 7)).toBe('samhap'); // 亥未
+    expect(branchRel(3, 7)).toBe('samhap'); // 卯未
+    expect(branchRel(10, 7)).toBe('hyeong'); // 戌未
+    expect(branchRel(0, 7)).toBe('wonjin'); // 子未
+    expect(branchRel(7, 7)).toBe('same'); // 未未
+    expect(branchRel(2, 7)).toBe('none'); // 寅未
+  });
+
+  it('올해의 정(丁)과 천간', () => {
+    expect(stemRel(8, 3)).toBe('hap'); // 壬丁
+    expect(stemRel(9, 3)).toBe('chung'); // 癸丁
+    expect(stemRel(0, 3)).toBe('none'); // 甲丁
+  });
+});
+
+describe('대운', () => {
+  it('글자와 시작 시점이 만세력 계산(lunar-javascript)과 맞아요', () => {
+    for (let k = 0; k < 60; k++) {
+      const g = k % 2 ? 'm' : 'f';
+      const input = person(1955 + k, 1 + (k * 5) % 12, 1 + (k * 11) % 28, (k * 7) % 24, g);
+      const d = computeDaeun(input, computeSaju(input));
+      // lunar-javascript는 베이징 시각(한국보다 1시간 늦음)을 받아요.
+      const t = new Date(Date.UTC(input.year, input.month - 1, input.day, input.hour! - 1, 0));
+      const yun = Solar.fromYmdHms(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), 0, 0)
+        .getLunar().getEightChar().getYun(g === 'm' ? 1 : 0);
+      const theirs = yun.getDaYun().slice(1, 4).map((x: { getGanZhi(): string }) => x.getGanZhi());
+      expect(d.steps.slice(0, 3).map((s) => pillarName(s.pillar))).toEqual(theirs);
+      const ss = yun.getStartSolar();
+      const gap = Math.abs(Date.UTC(ss.getYear(), ss.getMonth() - 1, ss.getDay()) - d.steps[0].t) / 86400e3;
+      expect(gap).toBeLessThan(40);
+    }
+  });
+
+  it('양년생 남자는 순행, 여자는 역행', () => {
+    const m = person(1990, 8, 22, 18, 'm'); // 庚午년(양)
+    const f = person(1990, 8, 22, 18, 'f');
+    expect(computeDaeun(m, computeSaju(m)).forward).toBe(true);
+    expect(computeDaeun(f, computeSaju(f)).forward).toBe(false);
+  });
+
+  it('그해의 대운과 바뀌는 해', () => {
+    const input = person(1990, 8, 22, 18, 'm');
+    const d = computeDaeun(input, computeSaju(input));
+    const startYear = new Date(d.steps[2].t + 9 * 3600e3).getUTCFullYear();
+    expect(daeunInYear(d, startYear).changesThisYear).toBe(true);
+    expect(daeunInYear(d, startYear - 1).changesNextYear).toBe(true);
+    expect(daeunInYear(d, startYear + 1).index).toBe(2);
+  });
+});
+
+describe('2027 신년운세', () => {
+  it('2027년은 정미년, 달마다 월주', () => {
+    const a = analyzeYear(person(1990, 8, 22, 18, 'm'));
+    expect(pillarName(a.pillar)).toBe('丁未');
+    expect(monthPillars(2027).map(pillarName)).toEqual([
+      '辛丑', '壬寅', '癸卯', '甲辰', '乙巳', '丙午', '丁未', '戊申', '己酉', '庚戌', '辛亥', '壬子',
+    ]);
+  });
+
+  it('甲 일간에게 미(未)는 귀인', () => {
+    const a = analyzeYear(person(1995, 3, 14, 9, 'f'));
+    expect(a.saju.dayStem).toBe(0);
+    expect(a.gwiin).toBe(true);
+  });
+
+  it('여러 사람의 전체 흐름: 8단락, 빈칸 없음, 약 3,000자', () => {
+    const lengths: number[] = [];
+    for (let k = 0; k < 120; k++) {
+      const input = person(1955 + (k * 7) % 55, 1 + (k * 5) % 12, 1 + (k * 13) % 28, k % 4 === 0 ? null : (k * 3) % 24, k % 2 ? 'm' : 'f');
+      const f = overallFlow(analyzeYear(input));
+      expect(f.sections).toHaveLength(8);
+      for (const s of f.sections) {
+        expect(s.body.length).toBeGreaterThan(0);
+        for (const p of s.body) {
+          expect(p.length).toBeGreaterThan(20);
+          expect(p).not.toMatch(/undefined|NaN|\$\{/);
+        }
+      }
+      lengths.push(flowLength(f));
+    }
+    lengths.sort((a, b) => a - b);
+    const median = lengths[Math.floor(lengths.length / 2)];
+    expect(median).toBeGreaterThan(2500);
+    expect(median).toBeLessThan(3500);
+  });
+
+  it('같은 사람은 늘 같은 글', () => {
+    const input = person(1997, 3, 14, 9, 'f');
+    expect(overallFlow(analyzeYear(input))).toEqual(overallFlow(analyzeYear(input)));
+  });
+
+  it('달 이름 잇기', () => {
+    expect(monthList([1, 7])).toBe('1월과 7월');
+    expect(monthList([3, 7, 11])).toBe('3월, 7월, 11월');
+  });
+});

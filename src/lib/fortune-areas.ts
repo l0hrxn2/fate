@@ -10,16 +10,16 @@ import type { SajuResult } from './saju';
 import { THEMES, elementFavor, strongestEvent, tenGod, todaySinsal, type DailyFortune, type TenGod } from './fortune';
 
 export type AreaKey = 'love' | 'work' | 'study' | 'money';
-type Group = 'bigeop' | 'siksang' | 'jaeseong' | 'gwanseong' | 'inseong';
+export type Group = 'bigeop' | 'siksang' | 'jaeseong' | 'gwanseong' | 'inseong';
 
-const GROUP_OF: Record<TenGod, Group> = {
+export const GROUP_OF: Record<TenGod, Group> = {
   bigyeon: 'bigeop', geopjae: 'bigeop', siksin: 'siksang', sanggwan: 'siksang',
   pyeonjae: 'jaeseong', jeongjae: 'jaeseong', pyeongwan: 'gwanseong', jeonggwan: 'gwanseong',
   pyeonin: 'inseong', jeongin: 'inseong',
 };
 
 /** 지지 속 대표 천간(본기): 子癸 丑己 寅甲 卯乙 辰戊 巳丙 午丁 未己 申庚 酉辛 戌戊 亥壬 */
-const MAIN_STEM = [9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8];
+export const MAIN_STEM = [9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8];
 
 /** 지지의 십성은 본기로 봐요. */
 export function branchGod(myStem: number, branch: number): TenGod {

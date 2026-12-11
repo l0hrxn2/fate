@@ -15,6 +15,12 @@ declare module 'lunar-javascript' {
     getMonth(): string;
     getDay(): string;
     getTime(): string;
+    /** 대운 (테스트에서 우리 계산과 맞춰 볼 때만 써요). 1 = 남자, 0 = 여자 */
+    getYun(gender: 0 | 1): YunLike;
+  }
+  interface YunLike {
+    getStartSolar(): SolarLike;
+    getDaYun(): { getGanZhi(): string }[];
   }
   interface LunarLike {
     getSolar(): SolarLike;

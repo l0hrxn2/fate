@@ -93,9 +93,9 @@ export function strongestEvent(saju: SajuResult, todayBranch: number): { event: 
 
 export type Sinsal = 'gwiin' | 'dohwa' | 'yeokma' | 'none';
 
-const GWIIN: number[][] = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [1, 7], [2, 6], [5, 3], [5, 3]];
-const DOHWA = [9, 6, 3, 0]; // 인덱스: 일지 % 4 (申子辰=0, 巳酉丑=1, 寅午戌=2, 亥卯未=3)
-const YEOKMA = [2, 11, 8, 5];
+export const GWIIN: number[][] = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [1, 7], [2, 6], [5, 3], [5, 3]];
+export const DOHWA = [9, 6, 3, 0]; // 인덱스: 일지 % 4 (申子辰=0, 巳酉丑=1, 寅午戌=2, 亥卯未=3)
+export const YEOKMA = [2, 11, 8, 5];
 
 export function todaySinsal(saju: SajuResult, todayBranch: number): Sinsal {
   if (GWIIN[saju.dayStem].includes(todayBranch)) return 'gwiin';

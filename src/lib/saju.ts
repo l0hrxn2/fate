@@ -101,7 +101,7 @@ function beijingToUtc(s: { getYear(): number; getMonth(): number; getDay(): numb
 }
 
 /** 앞뒤 해의 12절 시각 목록 (UTC 밀리초, 지지) */
-function jieList(year: number): { t: number; branch: number; lichun: boolean }[] {
+export function jieList(year: number): { t: number; branch: number; lichun: boolean }[] {
   const out = new Map<number, { t: number; branch: number; lichun: boolean }>();
   for (const y of [year - 1, year, year + 1]) {
     const table = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable();
@@ -122,6 +122,16 @@ export function toSolarDate(input: BirthInput) {
   return { year: s.getYear(), month: s.getMonth(), day: s.getDay() };
 }
 
+/** 태어난 실제 순간(UTC 밀리초). 시간을 모르면 정오로 봐요. */
+export function birthMoment(input: BirthInput) {
+  const date = toSolarDate(input);
+  const knownTime = input.hour !== null;
+  const h = input.hour ?? 12;
+  const mi = input.minute ?? 0;
+  const dst = knownTime && isKoreanDst(date.year, date.month, date.day, h);
+  return { utc: Date.UTC(date.year, date.month - 1, date.day, h - 9 - (dst ? 1 : 0), mi), dst };
+}
+
 export function computeSaju(input: BirthInput): SajuResult {
   const date = toSolarDate(input);
   const knownTime = input.hour !== null;
@@ -129,8 +139,7 @@ export function computeSaju(input: BirthInput): SajuResult {
   const mi = input.minute ?? 0;
 
   // 1) 태어난 실제 순간(UTC)
-  const dst = knownTime && isKoreanDst(date.year, date.month, date.day, h);
-  const utc = Date.UTC(date.year, date.month - 1, date.day, h - 9 - (dst ? 1 : 0), mi);
+  const { utc, dst } = birthMoment(input);
 
   // 2) 년주·월주: 절기 순간 기준
   const jies = jieList(date.year);
